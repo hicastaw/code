@@ -1,0 +1,15 @@
+{
+  "name": "nova-code",
+  "private": true,
+  "type": "module",
+  "description": "Nova: code generated from the design of Chapter 4 (vp/gen_code.py)",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "setup": "node --experimental-strip-types --no-warnings web/setup.ts",
+    "web": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env web/server.ts",
+    "test": "node --experimental-strip-types --no-warnings test/place-order.test.ts"
+  },
+  "dependencies": { "@tensorflow-models/mobilenet": "2.1.1", "@tensorflow/tfjs": "4.22.0", "sharp": "^0.34.0" },
+  "devDependencies": { "@types/node": "^22.19.0", "typescript": "^5.9.0" }
+}

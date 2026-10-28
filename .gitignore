@@ -1,0 +1,28 @@
+# dependencies
+node_modules/
+
+# database built by `npm run setup` (rebuilt from db/ on the first `npm run web`)
+data/
+*.db-journal
+*.db-wal
+*.db-shm
+
+# secrets: copy .env.example to .env
+.env
+.env.*
+!.env.example
+
+# logs and build output
+*.log
+npm-debug.log*
+dist/
+coverage/
+*.tsbuildinfo
+
+# editors and OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini

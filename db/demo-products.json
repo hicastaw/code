@@ -1,0 +1,195 @@
+[
+  {
+    "name": "Tai nghe AirBeat Pro",
+    "description": "Tai nghe không dây chống ồn chủ động, pin 30 giờ, kết nối Bluetooth 5.3.",
+    "category": "Tai nghe",
+    "brand": "AirBeat",
+    "image": "/products/product-1.jpg",
+    "variants": [
+      {
+        "sku": "P001-BLK",
+        "color": "Đen",
+        "storage": null,
+        "price": 1290000,
+        "stock": 25
+      },
+      {
+        "sku": "P001-WHT",
+        "color": "Trắng",
+        "storage": null,
+        "price": 1290000,
+        "stock": 18
+      }
+    ]
+  },
+  {
+    "name": "Máy ảnh Instax Mini",
+    "description": "Máy ảnh chụp lấy liền nhỏ gọn, tự động cân bằng sáng, in ảnh trong vài giây.",
+    "category": "Máy ảnh",
+    "brand": "Fujifilm",
+    "image": "/products/product-2.jpg",
+    "variants": [
+      {
+        "sku": "P002-PNK",
+        "color": "Hồng",
+        "storage": null,
+        "price": 2190000,
+        "stock": 10
+      },
+      {
+        "sku": "P002-BLU",
+        "color": "Xanh",
+        "storage": null,
+        "price": 2190000,
+        "stock": 7
+      }
+    ]
+  },
+  {
+    "name": "Loa di động Halo",
+    "description": "Loa Bluetooth chống nước IPX7, âm thanh 360 độ, pin 12 giờ.",
+    "category": "Loa",
+    "brand": "Halo Audio",
+    "image": "/products/product-6.jpg",
+    "variants": [
+      {
+        "sku": "P006-CRM",
+        "color": "Kem",
+        "storage": null,
+        "price": 790000,
+        "stock": 20
+      },
+      {
+        "sku": "P006-GRN",
+        "color": "Xanh rêu",
+        "storage": null,
+        "price": 790000,
+        "stock": 13
+      }
+    ]
+  },
+  {
+    "name": "Bàn phím cơ không dây",
+    "description": "Bàn phím cơ không dây Bluetooth, đèn nền, gõ êm.",
+    "category": "Phụ kiện",
+    "brand": "Keychron",
+    "image": "/products/product-20.jpg",
+    "variants": [
+      {
+        "sku": "P020-RED",
+        "color": "Tiêu chuẩn",
+        "storage": "Red",
+        "price": 1450000,
+        "stock": 22
+      },
+      {
+        "sku": "P020-BROWN",
+        "color": "Tiêu chuẩn",
+        "storage": "Brown",
+        "price": 1490000,
+        "stock": 0
+      }
+    ]
+  },
+  {
+    "name": "Chuột không dây",
+    "description": "Chuột không dây kiểu dáng xe thể thao, kết nối USB 2.4GHz.",
+    "category": "Phụ kiện",
+    "brand": "Logitech",
+    "image": "/products/product-21.jpg",
+    "variants": [
+      {
+        "sku": "P021-BAC",
+        "color": "Bạc",
+        "storage": null,
+        "price": 390000,
+        "stock": 0
+      },
+      {
+        "sku": "P021-DEN",
+        "color": "Đen",
+        "storage": null,
+        "price": 390000,
+        "stock": 12
+      }
+    ]
+  },
+  {
+    "name": "Tai nghe chụp tai Studio",
+    "description": "Tai nghe chụp tai có mic tháo rời, âm bass mạnh, dùng cho game và học online.",
+    "category": "Tai nghe",
+    "brand": "AirBeat",
+    "image": "/products/product-22.jpg",
+    "variants": [
+      {
+        "sku": "P022-DENDO",
+        "color": "Đen đỏ",
+        "storage": null,
+        "price": 1890000,
+        "stock": 12
+      }
+    ]
+  },
+  {
+    "name": "Đồng hồ thông minh Fit",
+    "description": "Đồng hồ thông minh theo dõi nhịp tim, giấc ngủ, nhận thông báo điện thoại.",
+    "category": "Đồng hồ thông minh",
+    "brand": "Nova Select",
+    "image": "/products/product-23.jpg",
+    "variants": [
+      {
+        "sku": "P023-DEN",
+        "color": "Đen",
+        "storage": null,
+        "price": 2490000,
+        "stock": 30
+      },
+      {
+        "sku": "P023-CAM",
+        "color": "Cam",
+        "storage": null,
+        "price": 2490000,
+        "stock": 15
+      }
+    ]
+  },
+  {
+    "name": "Sạc dự phòng 20000mAh",
+    "description": "Sạc dự phòng 20000mAh, sạc nhanh 2 cổng USB, thiết kế bo tròn.",
+    "category": "Phụ kiện",
+    "brand": "Anker",
+    "image": "/products/product-24.jpg",
+    "variants": [
+      {
+        "sku": "P024-TRANG",
+        "color": "Trắng",
+        "storage": null,
+        "price": 490000,
+        "stock": 15
+      }
+    ]
+  },
+  {
+    "name": "Máy tính bảng Tab 10",
+    "description": "Máy tính bảng màn hình 10 inch kèm dock bàn phím, phù hợp học tập.",
+    "category": "Máy tính bảng",
+    "brand": "Nova Select",
+    "image": "/products/product-25.jpg",
+    "variants": [
+      {
+        "sku": "P025-64GB",
+        "color": "Tiêu chuẩn",
+        "storage": "64GB",
+        "price": 5990000,
+        "stock": 8
+      },
+      {
+        "sku": "P025-128GB",
+        "color": "Tiêu chuẩn",
+        "storage": "128GB",
+        "price": 6790000,
+        "stock": 22
+      }
+    ]
+  }
+]
