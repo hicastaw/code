@@ -275,6 +275,44 @@ function SectionTitle({ title, note, attr }: { title: string; note?: string; att
   );
 }
 
+const SPEC_LABELS: Record<string, string> = {
+  "Product Dimensions": "Kích thước", "Item Weight": "Khối lượng", "Item model number": "Mã sản phẩm",
+  "Batteries": "Pin", "Is Discontinued By Manufacturer": "Ngừng sản xuất", "Department": "Danh mục",
+  "Manufacturer": "Nhà sản xuất", "Brand": "Thương hiệu", "Compatible Devices": "Thiết bị tương thích",
+  "Connectivity Technology": "Công nghệ kết nối", "Keyboard Description": "Mô tả bàn phím",
+  "Recommended Uses For Product": "Nhu cầu sử dụng", "Special Feature": "Tính năng nổi bật",
+  "Color": "Màu sắc", "Operating System": "Hệ điều hành", "Number of Keys": "Số phím",
+  "Keyboard backlighting color support": "Đèn nền bàn phím", "Screen Size": "Kích thước màn hình",
+  "Standing screen display size": "Kích thước màn hình", "Max Screen Resolution": "Độ phân giải tối đa",
+  "RAM": "RAM", "Memory Speed": "Tốc độ RAM", "Hard Drive": "Ổ cứng", "Processor": "Bộ xử lý",
+  "Chipset": "Chipset", "Battery Life": "Thời lượng pin", "Battery Type": "Loại pin",
+  "Power Source": "Nguồn điện", "Voltage": "Điện áp", "Wattage": "Công suất",
+  "Wireless Communication Technology": "Kết nối không dây", "Bluetooth": "Bluetooth",
+  "Form Factor": "Kiểu dáng", "Model Name": "Tên model", "Model Number": "Mã model",
+  "Series": "Dòng sản phẩm", "Country of Origin": "Xuất xứ", "Date First Available": "Ngày ra mắt",
+  "Best Sellers Rank": "Xếp hạng bán chạy", "Customer Reviews": "Đánh giá",
+  "Are Batteries Included": "Kèm pin", "Battery Cell Composition": "Loại pin",
+  "Noise Cancellation": "Chống ồn", "Headphones Jack": "Cổng tai nghe",
+  "Microphone Form Factor": "Kiểu micro", "Water Resistance Level": "Khả năng chống nước",
+  "Built-In Media": "Phụ kiện kèm theo", "Human Interface Input": "Cách nhập liệu",
+  "Movement Detection Technology": "Cảm biến chuyển động", "Scanner Resolution": "Độ phân giải quét",
+  "Max Number of Supported Devices": "Số thiết bị hỗ trợ", "Total USB Ports": "Cổng USB",
+  "Hardware Interface": "Giao diện phần cứng", "Compatible Phone Models": "Dòng điện thoại tương thích",
+};
+
+function specRows(specifications: unknown): [string, string][] {
+  if (specifications && typeof specifications === "object" && !Array.isArray(specifications)) {
+    const rows = Object.entries(specifications as Record<string, unknown>)
+      .filter(([, value]) => value !== null && value !== undefined && String(value).trim() !== "")
+      .map(([key, value]) => [SPEC_LABELS[key] ?? key, String(value)] as [string, string]);
+    return rows.length ? rows : [["Thông số", "Đang cập nhật"]];
+  }
+  if (typeof specifications !== "string" || !specifications.trim()) return [["Thông số", "Đang cập nhật"]];
+  let data: unknown;
+  try { data = JSON.parse(specifications); } catch { return [["Thông số", specifications]]; }
+  return specRows(data);
+}
+
 export function ProductDetailView() {
   const v = useView();
   const p = v.data<E>("outProductInfo");
@@ -309,7 +347,8 @@ export function ProductDetailView() {
         </Box>
 
         <Card sx={{ p: 3.5, borderRadius: 7.5, position: { lg: "sticky" }, top: { lg: 96 } }}>
-          <Typography variant="h3" component="h1" sx={{ fontSize: 34, textWrap: "balance" }}>{p.name}</Typography>
+          <Typography variant="h3" component="h1" title={p.name}
+            sx={{ fontSize: p.name.length > 60 ? 24 : 34, lineHeight: 1.2, textWrap: "balance", display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{p.name}</Typography>
           <Typography sx={{ mt: 0.75, color: "text.secondary" }}>{p.brand?.name} · {p.category?.name}</Typography>
           <Stack direction="row" spacing={1} sx={{ alignItems: "center", mt: 1, color: "text.secondary", fontSize: 14 }}>
             {reviews.length ? <><Stars n={avg} /><Typography variant="body2">{avg.toFixed(1)} · {reviews.length} đánh giá</Typography></> : <Typography variant="body2">Chưa có đánh giá</Typography>}
@@ -378,8 +417,11 @@ export function ProductDetailView() {
           <TableContainer component={Card}>
             <Table size="small">
               <TableBody>
-                {[["Danh mục", p.category?.name], ["Thương hiệu", p.brand?.name], ["Mô tả", p.description], ["Thông số", p.specifications || "Đang cập nhật"]].map(([k, val]) => (
-                  <TableRow key={k}><TableCell sx={{ width: 140, color: "text.secondary" }}>{k}</TableCell><TableCell>{val}</TableCell></TableRow>
+                {([["Danh mục", p.category?.name], ["Thương hiệu", p.brand?.name], ["Mô tả", p.description]] as [string, unknown][]).map(([k, val]) => (
+                  <TableRow key={k}><TableCell sx={{ width: 140, color: "text.secondary" }}>{k}</TableCell><TableCell>{val == null ? "" : String(val)}</TableCell></TableRow>
+                ))}
+                {specRows(p.specifications).map(([k, val], i) => (
+                  <TableRow key={`spec-${i}`}><TableCell sx={{ width: 140, color: "text.secondary" }}>{k}</TableCell><TableCell>{val}</TableCell></TableRow>
                 ))}
               </TableBody>
             </Table>

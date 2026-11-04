@@ -42,8 +42,8 @@ export function LoginView() {
             <Typography variant="h3" component="h2" sx={{ fontSize: 34 }}>Chào mừng trở lại</Typography>
             <Typography color="text.secondary" sx={{ mt: 0.75 }}>Hệ thống mở trang chủ theo vai trò của bạn.</Typography>
           </Box>
-          <Field attr="inUsername" label="Tên đăng nhập" placeholder="vd. an.nv" />
-          <Field attr="inPassword" label="Mật khẩu" type="password" placeholder="••••••••" />
+          <Field attr="inUsername" label="Tên đăng nhập" placeholder="vd. an.nv" autoComplete="username" />
+          <Field attr="inPassword" label="Mật khẩu" type="password" placeholder="••••••••" autoComplete="current-password" />
           <Btn attr="subLogin" icon="arrowRight" fullWidth size="large" onClick={() => v.act("subLogin")}>Đăng nhập</Btn>
           <Divider />
           <Typography sx={{ fontSize: 13, color: "text.secondary" }}>Tài khoản dùng thử — bấm để điền</Typography>

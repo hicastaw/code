@@ -64,15 +64,18 @@ export function Btn({ attr, tone = "primary", icon, children, disabled, sx, ...r
 // ------------------------------------------------------------------ fields
 const labelNode = (label: ReactNode, attr: string) => (label ? <>{label}<T n={attr} /></> : undefined);
 
-export function Field({ attr, label, type = "text", placeholder, hint, sx, autoFocus }: {
+/** autoComplete: only the login form lets the browser fill saved accounts; other forms never receive them. */
+export function Field({ attr, label, type = "text", placeholder, hint, sx, autoFocus, autoComplete }: {
   attr: string; label?: string; type?: string; placeholder?: string; hint?: string; sx?: SxProps<Theme>; autoFocus?: boolean;
+  autoComplete?: string;
 }) {
   const { val, set } = useNova();
   return (
     <TextField
       data-attr={attr} fullWidth type={type} label={labelNode(label, attr)} placeholder={placeholder} helperText={hint}
       value={val(attr)} onChange={(e) => set(attr, e.target.value)} autoFocus={autoFocus}
-      slotProps={{ inputLabel: { shrink: true } }} sx={sx}
+      slotProps={{ inputLabel: { shrink: true }, htmlInput: { autoComplete: autoComplete ?? (type === "password" ? "new-password" : "off") } }}
+      sx={sx}
     />
   );
 }
