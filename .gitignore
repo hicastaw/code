@@ -16,8 +16,13 @@ data/
 *.log
 npm-debug.log*
 dist/
+ui/dist/
 coverage/
 *.tsbuildinfo
+
+# Python tools
+__pycache__/
+*.pyc
 
 # editors and OS
 .vscode/
