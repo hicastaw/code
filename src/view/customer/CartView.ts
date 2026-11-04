@@ -16,7 +16,7 @@ export class CartView {
     const cart = user instanceof Customer ? new CartDAO().getCart(user.getId()) : null;
     this.outItemList.rows = cart?.getItems() ?? [];
     const subtotal = this.outItemList.rows.reduce((s, i) => s + i.getQuantity() * i.getVariant()!.getPrice(), 0);
-    this.outSubtotal.text = subtotal.toLocaleString("vi-VN") + " đ";
+    this.outSubtotal.text = subtotal.toLocaleString("vi-VN") + "₫";
   }
 
   private checkout(): void {

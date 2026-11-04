@@ -127,3 +127,9 @@ export function toCategory(r: Row, p = ""): Category {
 export function toBrand(r: Row, p = ""): Brand {
   return new Brand({ id: Number(r[p + "id"]), name: String(r[p + "name"] ?? ""), description: String(r[p + "description"] ?? "") });
 }
+
+/** Product of a variant from a joined row (tblProductid, p_name, p_image), for cart and order lines. */
+export function toProductRef(r: Row): Product {
+  const images = r.p_image == null ? [] : [new ProductImage({ url: String(r.p_image) })];
+  return new Product({ id: Number(r.tblProductid), name: String(r.p_name ?? ""), images });
+}
