@@ -14,13 +14,16 @@ export class RecommendationService {
   private modelDAO = new RecommendationModelDAO();
 
   /**
-   * Orders product ids for a customer: products similar to the ones the customer recently viewed,
-   * searched, added to the cart or bought come first; newer and stronger interactions weigh more.
-   * Without an active model (RecommendationModelDAO) the similarity order is kept.
+   * Orders product ids for a customer with the active model: a candidate scores when it is close to a product the
+   * customer recently viewed, searched, added to the cart or bought (findSimilar on the learned behaviour vectors);
+   * a purchase counts more than a view and a newer interaction more than an older one.
+   * Without an active model (the trained model did not beat the baseline) the similarity order is kept.
    */
   private rank(customerId: number, ids: number[]): number[] {
     if (this.modelDAO.getActiveModel() === null) return ids;
-    const weight: Record<string, number> = { view: 1, search: 0.5, add_to_cart: 3, purchase: 5 };
+    // purchase weight learned by tools/amazon/train_recommender.py on the valid period (0.2); the dataset only has
+    // purchases, so view, search and add_to_cart keep the business ratio 1 : 0.5 : 3 : 5 to a purchase
+    const weight: Record<string, number> = { view: 0.04, search: 0.02, add_to_cart: 0.12, purchase: 0.2 };
     const score = new Map<number, number>();
     this.interactionDAO.getRecentByCustomer(customerId).forEach((e, age) => {
       const pid = e.getProduct()?.getId();

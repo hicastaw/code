@@ -194,7 +194,7 @@ CREATE TABLE tblInteractionEvent (
 
 CREATE TABLE tblProductEmbedding (
     id                  INTEGER PRIMARY KEY AUTOINCREMENT,
-    modality            VARCHAR(10)  NOT NULL CHECK (modality IN ('text', 'image')),
+    modality            VARCHAR(10)  NOT NULL CHECK (modality IN ('text', 'image', 'behavior')),
     vector              BLOB         NOT NULL,          -- float32 array
     modelName           VARCHAR(100) NOT NULL,
     createdAt           DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,

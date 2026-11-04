@@ -23,7 +23,7 @@ export class ProductEmbeddingDAO extends DAO {
 
   searchByVector(v: Float32Array, k: number): number[] {
     const scores = new Map<number, number>();               // product id -> best similarity
-    for (const r of this.con.prepare("SELECT tblProductid, vector FROM tblProductEmbedding").all()) {
+    for (const r of this.con.prepare("SELECT tblProductid, vector FROM tblProductEmbedding WHERE modality <> 'behavior'").all()) {
       const u = toProductEmbedding(r).getVector();
       if (u.length !== v.length) continue;                    // vector of another model
       const s = cosine(v, u);
@@ -34,8 +34,21 @@ export class ProductEmbeddingDAO extends DAO {
   }
 
   findSimilar(productId: number, k: number): number[] {
-    const r = this.con.prepare("SELECT vector FROM tblProductEmbedding WHERE tblProductid = ? LIMIT 1").get(productId);
-    if (r === undefined) return [];
-    return this.searchByVector(toProductEmbedding(r).getVector(), k + 1).filter((id) => id !== productId).slice(0, k);
+    // AI-1: the behaviour vector learned from the purchases (item-based collaborative filtering) comes first;
+    // a product nobody has bought yet falls back to its photo (content-based, Chapter 3)
+    for (const modality of ["behavior", "image"]) {
+      const r = this.con.prepare(
+        "SELECT vector, modelName FROM tblProductEmbedding WHERE tblProductid = ? AND modality = ? ORDER BY createdAt DESC LIMIT 1",
+      ).get(productId, modality);
+      if (r === undefined) continue;
+      const v = toProductEmbedding(r).getVector();
+      const scores = this.con.prepare(
+        "SELECT tblProductid, vector FROM tblProductEmbedding WHERE modality = ? AND modelName = ? AND tblProductid <> ?",
+      ).all(modality, String(r.modelName), productId)
+        .map((o) => ({ id: Number(o.tblProductid), s: cosine(v, toProductEmbedding(o).getVector()) }))
+        .filter((o) => modality === "behavior" || o.s >= MIN_SIMILARITY);
+      return scores.sort((a, b) => b.s - a.s).slice(0, k).map((o) => o.id);
+    }
+    return [];
   }
 }
