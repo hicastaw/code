@@ -2,14 +2,35 @@
   "name": "nova-code",
   "private": true,
   "type": "module",
-  "description": "Nova: code generated from the design of Chapter 4 (vp/gen_code.py)",
-  "engines": { "node": ">=22.13" },
+  "description": "Nova: code generated from the design of Chapter 4 (vp/gen_code.py), React user interface in ui/",
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
-    "check": "tsc --noEmit",
+    "check": "tsc --noEmit && tsc --noEmit -p ui",
     "setup": "node --experimental-strip-types --no-warnings web/setup.ts",
-    "web": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env web/server.ts",
+    "ui:dev": "vite --config ui/vite.config.ts",
+    "ui:build": "vite build --config ui/vite.config.ts",
+    "server": "node --experimental-strip-types --no-warnings --env-file-if-exists=.env web/server.ts",
+    "web": "npm run ui:build && npm run server",
     "test": "node --experimental-strip-types --no-warnings test/place-order.test.ts"
   },
-  "dependencies": { "@tensorflow-models/mobilenet": "2.1.1", "@tensorflow/tfjs": "4.22.0", "sharp": "^0.34.0" },
-  "devDependencies": { "@types/node": "^22.19.0", "typescript": "^5.9.0" }
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/material": "^9.5.0",
+    "@tensorflow-models/mobilenet": "2.1.1",
+    "@tensorflow/tfjs": "4.22.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.34.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.3.7"
+  }
 }
