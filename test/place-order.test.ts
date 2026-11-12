@@ -10,7 +10,7 @@ const db = join(tmpdir(), "nova-test.db");
 copyFileSync("db/nova.db", db);
 process.env.NOVA_DB = db;
 
-const { navigator } = await import("../src/view/common/controls.ts");
+const { navigator, session } = await import("../src/view/common/controls.ts");
 const { CartDAO } = await import("../src/dao/CartDAO.ts");
 const { UserDAO } = await import("../src/dao/UserDAO.ts");
 const { CheckoutView } = await import("../src/view/customer/CheckoutView.ts");
@@ -35,12 +35,13 @@ assert.equal(cart.getItems()[0].getQuantity(), 3);
 const before = cart.getItems().length;
 assert.ok(before > 0);
 
-const view = new CheckoutView(cart, customer);
-view.inPaymentMethod.value = "cod";
-await view.subPay.click();
+session.user = customer;
+const view = new CheckoutView(cart);
+view.getInPaymentMethod().value = "cod";
+await view.getSubPay().click();
 
-assert.ok(navigator.current instanceof PaymentResultView, view.outMessage.text);
-const code = (navigator.current as InstanceType<typeof PaymentResultView>).outOrderCode.text;
+assert.ok(navigator.current instanceof PaymentResultView, view.getOutMessage().text);
+const code = (navigator.current as InstanceType<typeof PaymentResultView>).getOutOrderCode().text;
 const order = con.prepare("SELECT * FROM tblOrder WHERE orderCode = ?").get(code)!;
 assert.equal(order.status, "pending_confirmation");
 const lines = con.prepare("SELECT COUNT(*) AS n FROM tblOrderItem WHERE tblOrderid = ?").get(order.id)!;
@@ -72,3 +73,5 @@ ret.set("vnp_SecureHash", createHmac("sha512", "TESTSECRET").update(signed).dige
 assert.equal(gateway.verifyResult(ret), true);
 assert.equal(gateway.verifyResult(new Map(ret).set("vnp_Amount", "1")), false);
 console.log("VNPay OK: payment URL signed with HMAC-SHA512");
+
+await import("./view-flows.test.ts");
