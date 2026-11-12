@@ -26,7 +26,6 @@ export default function App() {
     <>
       <Progress />
       <Flash />
-      {/* a new key on every server reply plays the page transition */}
       <Box key={`${snap.view}-${snap.seq}`} sx={{ animation: `${fadeIn} .4s ${ease} both` }}>
         {View ? <View /> : <Typography sx={{ p: 5 }}>Chưa có giao diện cho {snap.view}.</Typography>}
       </Box>

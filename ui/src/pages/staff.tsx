@@ -1,14 +1,15 @@
-// Process Order and Fulfil Order: the home views of Sales Staff and Warehouse Staff and their pages.
+// Process Order and Fulfil Order: SalesHomeView, OrderListView, OrderDetailView, CancelOrderView,
+// WarehouseHomeView, PrepareListView, PackingView, HandoverView.
 import { useState, type ReactNode } from "react";
 import {
-  AvatarGroup, Box, Card, CardActionArea, Checkbox, Divider, Radio, Stack, Table, TableBody, TableCell, TableContainer, TableHead,
+  AvatarGroup, Box, Card, CardActionArea, Checkbox, FormControlLabel, Divider, Radio, Stack, Table, TableBody, TableCell, TableContainer, TableHead,
   TableRow, Typography,
 } from "@mui/material";
 import { date, money, useNova, useView, variantName, type E } from "../nova";
-import { Badge, Btn, Empty, Field, Modal, Note, PageHead, SelectField, Sign, T, Thumb } from "../kit";
+import { Badge, Btn, Empty, Field, FormError, Modal, Note, PageHead, SelectField, Sign, T, Thumb } from "../kit";
 import { OfficeShell } from "../shell";
 import { Icon, type IconName } from "../icons";
-import { C, ease, enter, lift, mono, rise, zoomIn } from "../theme";
+import { C, ease, enter, mono, rise, zoomIn } from "../theme";
 
 export function Tile({ attr, icon, title, text, i = 0 }: { attr: string; icon: IconName; title: string; text: string; i?: number }) {
   const { act } = useNova();
@@ -16,16 +17,16 @@ export function Tile({ attr, icon, title, text, i = 0 }: { attr: string; icon: I
     <Card
       data-attr={attr}
       sx={{
-        borderRadius: 7, ...enter(i), transition: `transform .35s ${ease}, box-shadow .35s ${ease}`,
-        "&:hover": { transform: "translateY(-5px)", boxShadow: lift },
-        "&:hover .MuiAvatar-root": { transform: "rotate(-8deg)" }, "&:hover .nova-go": { transform: "translateX(4px)" },
+        borderRadius: 2, ...enter(i), transition: "border-color .2s",
+        "&:hover": { borderColor: C.ink },
+        "&:hover .nova-go": { transform: "translateX(4px)" },
       }}
     >
       <CardActionArea onClick={() => act(attr)} sx={{ p: 3.5, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 1 }}>
-        <Sign icon={icon} size={56} sx={{ transition: `transform .35s ${ease}` }} />
-        <Typography sx={{ mt: 1.5, fontSize: 21, fontWeight: 800, letterSpacing: "-0.02em" }}>{title}<T n={attr} /></Typography>
-        <Typography color="text.secondary">{text}</Typography>
-        <Typography sx={{ mt: 1.5, fontWeight: 700, color: C.moss }}>
+        <Sign icon={icon} size={56} />
+        <Typography sx={{ mt: 1.5, fontSize: 20, fontWeight: 700 }}>{title}<T n={attr} /></Typography>
+        <Typography sx={{ color: "text.secondary" }}>{text}</Typography>
+        <Typography sx={{ mt: 1.5, fontWeight: 700, color: C.ink }}>
           Mở <Box component="span" className="nova-go" sx={{ display: "inline-flex", ml: 0.5, verticalAlign: "middle", transition: `transform .3s ${ease}` }}><Icon name="arrowRight" size={16} /></Box>
         </Typography>
       </CardActionArea>
@@ -42,18 +43,18 @@ function Hello({ title }: { title: string }) {
 function Photos({ o }: { o: E }) {
   const items: E[] = o.items ?? [];
   return (
-    <AvatarGroup max={4} sx={{ justifyContent: "flex-end", "& .MuiAvatar-root": { width: 40, height: 40, borderRadius: 2.5, border: "2px solid #fff", fontSize: 12, fontWeight: 800, bgcolor: C.soft, color: C.ink } }}>
+    <AvatarGroup max={4} sx={{ justifyContent: "flex-end", "& .MuiAvatar-root": { width: 40, height: 40, borderRadius: 2.5, border: `2px solid ${C.white}`, fontSize: 12, fontWeight: 600, bgcolor: C.soft, color: C.ink } }}>
       {items.map((it) => <Thumb key={it.id} p={it.variant?.product} size={40} />)}
     </AvatarGroup>
   );
 }
 
-const tableCard = { borderRadius: 5.5 };
+const tableCard = { borderRadius: 2 };
 
-function OrderTable({ attr, rows, label, pick }: { attr: string; rows: E[]; label?: string; pick?: boolean }) {
+function OrderTable({ attr, rows, label, pick, empty }: { attr: string; rows: E[]; label?: string; pick?: boolean; empty: string }) {
   const v = useView();
   const sel = v.val(`${attr}__sel`) === "" ? v.selected(attr) : Number(v.val(`${attr}__sel`));
-  if (!rows.length) return <Empty icon="clipboard">Không có đơn hàng nào.</Empty>;
+  if (!rows.length) return <Empty icon="clipboard">{empty}</Empty>;
   return (
     <TableContainer component={Card} data-attr={attr} sx={tableCard}>
       <Table sx={{ minWidth: 760 }}>
@@ -69,10 +70,10 @@ function OrderTable({ attr, rows, label, pick }: { attr: string; rows: E[]; labe
           {rows.map((o, i) => (
             <TableRow
               key={o.id} hover selected={pick && sel === i} onClick={pick ? () => v.set(`${attr}__sel`, String(i)) : undefined}
-              sx={{ cursor: pick ? "pointer" : "default", ...enter(i, rise, 380), "&.Mui-selected": { bgcolor: "#f3f6ee" } }}
+              sx={{ cursor: pick ? "pointer" : "default", ...enter(i, rise, 380), "&.Mui-selected": { bgcolor: C.tint } }}
             >
-              {pick && <TableCell padding="checkbox"><Radio checked={sel === i} size="small" /></TableCell>}
-              <TableCell sx={{ fontWeight: 800 }}>{o.orderCode}</TableCell>
+              {pick && <TableCell padding="checkbox"><Radio checked={sel === i} size="small" onChange={() => v.set(`${attr}__sel`, String(i))} slotProps={{ input: { "aria-label": `Chọn đơn ${o.orderCode}` } }} /></TableCell>}
+              <TableCell sx={{ fontWeight: 700, fontFamily: mono, fontSize: 13 }}>{o.orderCode}</TableCell>
               <TableCell sx={{ whiteSpace: "nowrap" }}>{date(o.orderDate)}</TableCell>
               <TableCell>{o.recipientName}<Typography sx={{ fontSize: 12, color: "text.secondary" }}>{o.phone}</Typography></TableCell>
               <TableCell><Photos o={o} /></TableCell>
@@ -80,7 +81,7 @@ function OrderTable({ attr, rows, label, pick }: { attr: string; rows: E[]; labe
                 {o.paymentMethod === "cod" ? "COD" : "VNPay"}
                 {o.payments?.some((p: E) => p.status === "success") && <Badge tone="ok" sx={{ ml: 0.75 }}>Đã trả</Badge>}
               </TableCell>
-              <TableCell align="right" sx={{ fontWeight: 800 }}>{money(o.total)}</TableCell>
+              <TableCell align="right" sx={{ fontWeight: 700 }}>{money(o.total)}</TableCell>
               <TableCell><Badge s={o.status} /></TableCell>
               {label && (
                 <TableCell sx={{ width: "1%", whiteSpace: "nowrap" }}>
@@ -95,7 +96,6 @@ function OrderTable({ attr, rows, label, pick }: { attr: string; rows: E[]; labe
   );
 }
 
-// ------------------------------------------------------------------ Process Order
 export function SalesHomeView() {
   return (
     <OfficeShell>
@@ -112,14 +112,14 @@ export function OrderListView() {
   const rows = v.rows("outsubOrderList");
   return (
     <OfficeShell crumb={["Trang chủ", "Đơn hàng"]}>
-      <PageHead title={<>Đơn hàng <Badge tone="warn">{rows.length} đơn</Badge></>} sub="Mặc định hiện các đơn chờ xác nhận, đơn cũ nhất lên đầu." />
+      <PageHead title={<>Đơn hàng <Badge tone="plain">{rows.length} đơn</Badge></>} sub="Các đơn đang chờ xác nhận, đơn đặt sớm nhất ở trên cùng." />
       <Card sx={{ mb: 2, p: 1.5, display: "flex", gap: 1.25, alignItems: "center" }}>
         <Box sx={{ flex: 1 }} onKeyDown={(e) => e.key === "Enter" && v.act("subSearch")}>
-          <Field attr="inKeyword" placeholder="Tìm theo mã đơn, tên hoặc số điện thoại người nhận" />
+          <Field attr="inKeyword" label="Tìm đơn hàng" placeholder="Mã đơn, tên hoặc số điện thoại người nhận" />
         </Box>
         <Btn attr="subSearch" icon="search" onClick={() => v.act("subSearch")}>Tìm</Btn>
       </Card>
-      <OrderTable attr="outsubOrderList" rows={rows} label="Xem" />
+      <OrderTable attr="outsubOrderList" rows={rows} label="Xem" empty={v.val("inKeyword") ? "Không tìm thấy đơn nào khớp với từ khóa." : "Hiện không có đơn nào chờ xác nhận."} />
       <T n="outsubOrderList" />
     </OfficeShell>
   );
@@ -128,7 +128,7 @@ export function OrderListView() {
 function InfoCard({ title, icon, attr, children }: { title: string; icon: IconName; attr?: string; children: ReactNode }) {
   return (
     <Card data-attr={attr} sx={{ p: 2.5 }}>
-      <Typography variant="subtitle1" sx={{ mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}><Icon name={icon} sx={{ color: C.moss }} />{title}{attr && <T n={attr} />}</Typography>
+      <Typography variant="subtitle1" sx={{ mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}><Icon name={icon} sx={{ color: C.ink }} />{title}{attr && <T n={attr} />}</Typography>
       {children}
     </Card>
   );
@@ -151,22 +151,22 @@ export function OrderDetailView() {
         </>}
       />
       <Box sx={{ mb: 2 }}><Note text={v.text("outMessage")} /></Box>
-      <Box sx={{ mb: 2.5, display: "grid", gap: 2, gridTemplateColumns: { md: "repeat(3, 1fr)" } }}>
+      <Box data-attr="outOrderInfo" sx={{ mb: 2.5, display: "grid", gap: 2, gridTemplateColumns: { md: "repeat(3, 1fr)" } }}>
         <InfoCard title="Giao đến" icon="pin">
           <Typography sx={{ fontWeight: 700 }}>{o.recipientName}</Typography>
           <Typography>{o.phone}</Typography>
-          <Typography color="text.secondary">{o.address}</Typography>
+          <Typography sx={{ color: "text.secondary" }}>{o.address}</Typography>
         </InfoCard>
         <InfoCard title="Thanh toán" icon="card" attr="outPaymentInfo">
           <Typography sx={{ fontWeight: 700 }}>{v.text("outPaymentInfo")}</Typography>
           {pay
             ? <Stack direction="row" sx={{ alignItems: "center", flexWrap: "wrap", gap: 1, mt: 0.75 }}><Badge s={pay.status} />{pay.transactionId && <Typography sx={{ fontFamily: mono, fontSize: 12 }}>{pay.transactionId}</Typography>}</Stack>
-            : <Typography color="text.secondary">Thu tiền khi giao hàng</Typography>}
+            : <Typography sx={{ color: "text.secondary" }}>Thu tiền khi giao hàng</Typography>}
         </InfoCard>
         <InfoCard title="Tổng tiền" icon="cash">
-          <Typography color="text.secondary">Tạm tính {money(o.subtotal)}</Typography>
-          <Typography color="text.secondary">Giảm giá {money(o.discount)}</Typography>
-          <Typography sx={{ mt: 0.5, fontSize: 20, fontWeight: 800 }}>{money(o.total)}</Typography>
+          <Typography sx={{ color: "text.secondary" }}>Tạm tính {money(o.subtotal)}</Typography>
+          <Typography sx={{ color: "text.secondary" }}>Giảm giá {o.discount > 0 ? "− " : ""}{money(o.discount)}</Typography>
+          <Typography sx={{ mt: 0.5, fontSize: 20, fontWeight: 700 }}>{money(o.total)}</Typography>
         </InfoCard>
       </Box>
       <TableContainer component={Card} data-attr="outItemList" sx={tableCard}>
@@ -183,13 +183,13 @@ export function OrderDetailView() {
                 <TableCell>
                   <Stack direction="row" spacing={1.5} sx={{ alignItems: "center" }}>
                     <Thumb p={it.variant?.product} />
-                    <Box><Typography sx={{ fontWeight: 700, fontSize: 14 }}>{it.variant?.product?.name}</Typography><Typography sx={{ fontFamily: mono, fontSize: 12, color: "text.secondary" }}>{it.variant?.sku}</Typography></Box>
+                    <Box><Typography sx={{ fontWeight: 600, fontSize: 14 }}>{it.variant?.product?.name}</Typography><Typography sx={{ fontFamily: mono, fontSize: 12, color: "text.secondary" }}>{it.variant?.sku}</Typography></Box>
                   </Stack>
                 </TableCell>
                 <TableCell>{variantName(it.variant)}</TableCell>
                 <TableCell align="right">{it.quantity}</TableCell>
                 <TableCell align="right">{money(it.unitPrice)}</TableCell>
-                <TableCell align="right" sx={{ fontWeight: 800 }}>{money(it.unitPrice * it.quantity)}</TableCell>
+                <TableCell align="right" sx={{ fontWeight: 700 }}>{money(it.unitPrice * it.quantity)}</TableCell>
               </TableRow>
             ))}
           </TableBody>
@@ -207,10 +207,10 @@ export function CancelOrderView() {
       <Card sx={{ height: 420, opacity: 0.4, filter: "blur(2px)", border: 0 }} />
       <Modal onClose={() => v.nav(done ? "orders" : "back")}>
         <Sign icon="x" size={56} tone="err" />
-        <Typography variant="h5" component="h2" sx={{ mt: 2, fontSize: 26 }}>
+        <Typography variant="h5" component="h2" sx={{ mt: 2, fontSize: 24 }}>
           Hủy đơn <Box component="span" data-attr="outOrderCode">{v.text("outOrderCode")}</Box>?<T n="outOrderCode" />
         </Typography>
-        <Typography color="text.secondary" sx={{ mt: 0.75, mb: 3 }}>Hàng đang giữ được trả lại kho; đơn đã thanh toán VNPay được hoàn tiền tự động.</Typography>
+        <Typography sx={{ color: "text.secondary", mt: 0.75, mb: 3 }}>Hàng đang giữ được trả lại kho; đơn đã thanh toán VNPay được hoàn tiền tự động.</Typography>
         {!done && <SelectField attr="inCancelReason" label="Lý do hủy" options={v.options("inCancelReason")} />}
         <Box sx={{ mt: 2 }}><Note text={v.text("outMessage")} /></Box>
         {done
@@ -221,7 +221,6 @@ export function CancelOrderView() {
   );
 }
 
-// ------------------------------------------------------------------ Fulfil Order
 export function WarehouseHomeView() {
   return (
     <OfficeShell>
@@ -239,8 +238,8 @@ export function PrepareListView() {
   const rows = v.rows("outsubOrderList");
   return (
     <OfficeShell crumb={["Trang chủ", "Chuẩn bị đơn"]}>
-      <PageHead title={<>Đơn cần chuẩn bị <Badge tone="info">{rows.length} đơn</Badge></>} sub="Các đơn đã xác nhận, đơn cũ nhất lên đầu." />
-      <OrderTable attr="outsubOrderList" rows={rows} label="Đóng gói" />
+      <PageHead title={<>Đơn cần chuẩn bị <Badge tone="info">{rows.length} đơn</Badge></>} sub="Các đơn đã xác nhận, cần lấy hàng và đóng gói. Đơn đặt sớm nhất ở trên cùng." />
+      <OrderTable attr="outsubOrderList" rows={rows} label="Đóng gói" empty="Hiện không có đơn nào cần chuẩn bị." />
       <T n="outsubOrderList" />
     </OfficeShell>
   );
@@ -253,7 +252,7 @@ export function PackingView() {
   const done = items.filter((it) => picked[it.id]).length;
   return (
     <OfficeShell crumb={["Trang chủ", "Chuẩn bị đơn", "Đóng gói"]}>
-      <PageHead title="Lấy hàng và đóng gói" sub="Đánh dấu từng món khi đã lấy, cân kiện rồi xác nhận." />
+      <PageHead title="Lấy hàng và đóng gói" sub="Đánh dấu từng món khi đã lấy khỏi kệ, cân kiện hàng rồi xác nhận." />
       <Box sx={{ mb: 2 }}><Note text={v.text("outMessage")} /></Box>
       <Box sx={{ display: "grid", gap: 2.5, alignItems: "start", gridTemplateColumns: { lg: "1fr 380px" } }}>
         <Card data-attr="outItemList" sx={{ p: 2.5 }}>
@@ -266,26 +265,36 @@ export function PackingView() {
             return (
               <Box key={it.id}>
                 {i > 0 && <Divider />}
-                <CardActionArea onClick={() => setPicked((p) => ({ ...p, [it.id]: !on }))} sx={{ display: "flex", alignItems: "center", gap: 2, py: 1.75, px: 0.5, borderRadius: 3 }}>
-                  <Checkbox checked={on} tabIndex={-1} sx={{ p: 0.5 }} />
+                <FormControlLabel
+                  sx={{ m: 0, width: "100%", alignItems: "center", gap: 2, py: 1.75, px: 0.5, borderRadius: 3, "& .MuiFormControlLabel-label": { flex: 1 } }}
+                  control={<Checkbox checked={on} onChange={() => setPicked((p) => ({ ...p, [it.id]: !on }))} sx={{ p: 0.5 }} />}
+                  label={<Stack direction="row" spacing={2} sx={{ alignItems: "center" }}>
                   <Thumb p={it.variant?.product} size={56} sx={{ opacity: on ? 0.5 : 1, transition: "opacity .25s" }} />
                   <Box sx={{ flex: 1, textDecoration: on ? "line-through" : "none", color: on ? "text.secondary" : "text.primary", transition: "color .25s" }}>
                     <Typography sx={{ fontWeight: 700 }}>{it.variant?.product?.name}</Typography>
-                    <Typography variant="body2" color="text.secondary">{variantName(it.variant)} · <Typography component="span" sx={{ fontFamily: mono, fontSize: 12 }}>{it.variant?.sku}</Typography></Typography>
+                    <Typography variant="body2" sx={{ color: "text.secondary" }}>{variantName(it.variant)} · <Typography component="span" sx={{ fontFamily: mono, fontSize: 12 }}>{it.variant?.sku}</Typography></Typography>
                   </Box>
-                  <Typography sx={{ fontSize: 24, fontWeight: 800, fontVariantNumeric: "tabular-nums" }}>× {it.quantity}</Typography>
-                </CardActionArea>
+                  <Typography sx={{ fontSize: 24, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>× {it.quantity}</Typography>
+                  </Stack>}
+                />
               </Box>
             );
           })}
         </Card>
         <Stack spacing={2}>
           <Card sx={{ p: 2.5 }}>
-            <Field attr="inWeight" label="Khối lượng kiện (kg)" type="number" placeholder="vd. 0.6" />
-            <Btn attr="subConfirmPacking" icon="scale" fullWidth sx={{ mt: 2 }} onClick={() => v.act("subConfirmPacking")}>Xác nhận đã đóng gói</Btn>
+            <Field attr="inWeight" label="Khối lượng kiện (kg)" type="number" placeholder="Ví dụ 0.6" required />
+            <Box sx={{ mt: 1.5 }}><FormError /></Box>
+            <Btn attr="subConfirmPacking" icon="scale" fullWidth sx={{ mt: 2 }} disabled={done < items.length || !(Number(v.val("inWeight")) > 0)}
+              onClick={() => v.act("subConfirmPacking")}>Xác nhận đã đóng gói</Btn>
+            {(done < items.length || !(Number(v.val("inWeight")) > 0)) && (
+              <Typography sx={{ mt: 1, fontSize: 13, color: "text.secondary" }}>
+                {done < items.length ? `Đánh dấu đủ ${items.length}/${items.length} món đã lấy` : "Nhập khối lượng kiện"} để xác nhận.
+              </Typography>
+            )}
           </Card>
           <Card sx={{ p: 2.5 }}>
-            <Field attr="inNote" label="Ghi chú cho đơn" placeholder="vd. Hộp móp nhẹ, đã chèn xốp" />
+            <Field attr="inNote" label="Ghi chú cho đơn" placeholder="Ví dụ: hộp móp nhẹ, đã chèn xốp" />
             <Btn attr="subSaveNote" tone="outline" fullWidth sx={{ mt: 2 }} onClick={() => v.act("subSaveNote")}>Lưu ghi chú</Btn>
           </Card>
         </Stack>
@@ -298,21 +307,23 @@ export function HandoverView() {
   const v = useView();
   const rows = v.rows("outsubPackedList");
   const code = v.text("outTrackingCode");
+  const selIdx = v.val("outsubPackedList__sel") === "" ? v.selected("outsubPackedList") : Number(v.val("outsubPackedList__sel"));
+  const chosen = rows[selIdx];
   return (
     <OfficeShell crumb={["Trang chủ", "Bàn giao vận chuyển"]}>
       <PageHead
-        title="Bàn giao cho GHN" sub="Chọn kiện đã đóng gói, Nova tạo vận đơn và nhận mã vận đơn từ GHN."
-        right={<Btn attr="subHandOver" icon="truck" onClick={() => v.act("subHandOver")}>Bàn giao đơn đã chọn</Btn>}
+        title="Bàn giao cho GHN" sub="Chọn một kiện đã đóng gói. Nova tạo vận đơn GHN và hiện mã vận đơn để dán lên kiện."
+        right={<Btn attr="subHandOver" icon="truck" disabled={!chosen} onClick={() => v.act("subHandOver")}>{chosen ? `Bàn giao ${chosen.orderCode}` : "Chọn một kiện để bàn giao"}</Btn>}
       />
       {code && (
-        <Card data-attr="outTrackingCode" sx={{ mb: 2, p: 3, border: 0, borderRadius: 6, bgcolor: C.moss, color: "#fff", display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2, ...enter(0, zoomIn, 500) }}>
+        <Card data-attr="outTrackingCode" sx={{ mb: 2, p: 3, border: 0, borderRadius: 2, bgcolor: C.ink, color: C.white, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2, ...enter(0, zoomIn, 500) }}>
           <Sign icon="check" />
           <Typography>Mã vận đơn GHN<T n="outTrackingCode" /></Typography>
-          <Typography sx={{ ml: "auto", fontFamily: mono, fontSize: 26, fontWeight: 700, letterSpacing: "0.08em", color: C.lime }}>{code}</Typography>
+          <Typography sx={{ ml: "auto", fontFamily: mono, fontSize: 24, fontWeight: 700, letterSpacing: "0.08em", color: C.cobaltPale }}>{code}</Typography>
         </Card>
       )}
       <Box sx={{ mb: 2 }}><Note text={v.text("outMessage")} /></Box>
-      {rows.length ? <OrderTable attr="outsubPackedList" rows={rows} pick /> : <Empty icon="truck">Không có kiện nào chờ bàn giao.</Empty>}
+      {rows.length ? <OrderTable attr="outsubPackedList" rows={rows} pick empty="" /> : <Empty icon="truck">Không có kiện nào chờ bàn giao.</Empty>}
       <T n="outsubPackedList" />
     </OfficeShell>
   );

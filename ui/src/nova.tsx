@@ -1,12 +1,11 @@
-// Link between the UI and the interface object on the server (web/server.ts).
-// A page reads the controls of its view by attribute name and presses its buttons with act("subPay").
-import { Avatar, Stack, Typography } from "@mui/material";
+// Link to the interface object on the server (web/server.ts): a page reads the controls of its view by
+// attribute name and presses its buttons with act("subPay").
+import { Stack, Typography } from "@mui/material";
 import { C, pulse } from "./theme";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 export type E = Record<string, any>;
-export interface Snap { view: string; seq: number; controls: Record<string, any>; user: E | null; flash: string; canBack: boolean }
+interface Snap { view: string; seq: number; controls: Record<string, any>; user: E | null; flash: string; canBack: boolean }
 
 interface Ctx {
   snap: Snap;
@@ -27,7 +26,6 @@ export function useNova(): Ctx {
   return c;
 }
 
-/** Shortcut to the controls of the current view. */
 export function useView() {
   const n = useNova();
   const c = n.snap.controls;
@@ -100,7 +98,7 @@ export function NovaProvider({ children }: { children: ReactNode }) {
 
   const nav = useCallback((to: string) => post("/api/nav", JSON.stringify({ to })), [post]);
 
-  /** Header search of the shop layout (design note D3): it opens HomeView and uses its search controls. */
+  /** Header search of the shop layout (D3): opens HomeView and uses its search controls. */
   const search = useCallback(async (keyword: string, action = "subSearch") => {
     const s = await nav("home");
     if (s?.view !== "HomeView") return;
@@ -125,15 +123,11 @@ export function NovaProvider({ children }: { children: ReactNode }) {
 function Splash() {
   return (
     <Stack sx={{ alignItems: "center", justifyContent: "center", minHeight: "100vh" }}>
-      <Stack direction="row" spacing={1.5} sx={{ alignItems: "center", animation: `${pulse} 1.6s ease-in-out infinite` }}>
-        <Avatar sx={{ width: 44, height: 44, bgcolor: C.moss, color: C.lime, fontWeight: 800 }}>N</Avatar>
-        <Typography variant="h5" sx={{ color: C.moss }}>NOVA.</Typography>
-      </Stack>
+      <Typography sx={{ fontSize: 28, fontWeight: 700, letterSpacing: "-0.04em", color: C.ink, animation: `${pulse} 1.6s ease-in-out infinite` }}>nova</Typography>
     </Stack>
   );
 }
 
-// ------------------------------------------------------------------ formatting
 export const money = (n: number | null | undefined) => (n ?? 0).toLocaleString("vi-VN") + "₫";
 export const date = (s: string | null | undefined, time = true) => {
   if (!s) return "";
