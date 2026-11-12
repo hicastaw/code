@@ -2,6 +2,7 @@
 // Table, Button) under its attribute name, entity objects read through their get...() methods.
 // The UI shows exactly these controls; hidden attributes of the view (orderId, query, cart...) are not sent.
 import { Button, File as FileControl, Input, Label, Select, Table } from "../src/view/common/controls.ts";
+import { viewControls } from "./view-controls.ts";
 import type { User } from "../src/model/User.ts";
 
 export type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
@@ -39,7 +40,7 @@ export interface Snapshot {
 /** Controls of a view object, keyed by attribute name. */
 export function controls(view: object): { [name: string]: Json } {
   const out: { [name: string]: Json } = {};
-  for (const [name, c] of Object.entries(view)) {
+  for (const [name, c] of Object.entries(viewControls(view))) {
     if (c instanceof Input) out[name] = { kind: "input", value: c.value };
     else if (c instanceof Select) out[name] = { kind: "select", value: c.value, options: c.options, labels: c.labels };
     else if (c instanceof FileControl) out[name] = { kind: "file" };

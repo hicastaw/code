@@ -4,9 +4,13 @@ import { MultimodalSearchService } from "../../service/ai/MultimodalSearchServic
 import { SearchResultView } from "./SearchResultView.ts";
 
 export class ImageSearchView {
-  readonly inImage = new File();
-  readonly subUpload = new Button();
-  readonly outMessage = new Label();
+  private readonly inImage = new File();
+  private readonly subUpload = new Button();
+  private readonly outMessage = new Label();
+
+  getInImage(): File { return this.inImage; }
+  getSubUpload(): Button { return this.subUpload; }
+  getOutMessage(): Label { return this.outMessage; }
 
   constructor() {
     this.subUpload.onClick(() => this.upload());
@@ -15,12 +19,12 @@ export class ImageSearchView {
   private async upload(): Promise<void> {
     const image = this.inImage.value;
     if (image === null || image.size === 0) {
-      this.outMessage.text = "Chọn một ảnh sản phẩm để tìm.";
+      this.outMessage.text = "Bạn chưa chọn ảnh nào.";
       return;
     }
     const products = await new MultimodalSearchService().searchByImage(image);
     if (products.length === 0) {
-      this.outMessage.text = "Không tìm thấy sản phẩm giống ảnh này (độ tương đồng dưới 65%).";
+      this.outMessage.text = "Chưa tìm thấy sản phẩm nào đủ giống ảnh này. Bạn thử ảnh rõ hơn, chụp thẳng vào sản phẩm.";
       return;
     }
     const page = new SearchResultView("");

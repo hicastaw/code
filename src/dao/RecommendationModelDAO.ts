@@ -10,7 +10,7 @@ export class RecommendationModelDAO extends DAO {
   }
 
   getActiveModel(): RecommendationModel | null {
-    const r = this.con.prepare(
+    const r = this.getCon().prepare(
       "SELECT * FROM tblRecommendationModel WHERE status = 'active' ORDER BY trainedAt DESC LIMIT 1").get();
     return r === undefined ? null : toRecommendationModel(r);
   }

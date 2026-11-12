@@ -5,9 +5,13 @@ import { StaffListView } from "./StaffListView.ts";
 import type { Staff } from "../../model/Staff.ts";
 
 export class LockStaffView {
-  readonly outStaffInfo = new Label();
-  readonly subConfirm = new Button();
-  readonly subCancel = new Button();
+  private readonly outStaffInfo = new Label();
+  private readonly subConfirm = new Button();
+  private readonly subCancel = new Button();
+
+  getOutStaffInfo(): Label { return this.outStaffInfo; }
+  getSubConfirm(): Button { return this.subConfirm; }
+  getSubCancel(): Button { return this.subCancel; }
 
   constructor() {
     this.subConfirm.onClick(() => this.confirm());

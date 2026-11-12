@@ -11,21 +11,21 @@ export class UserDAO extends DAO {
 
   checkLogin(username: string, password: string): User | null {
     // the password is compared as a hash; hashing is done by the caller of the DAO
-    const r = this.con.prepare("SELECT * FROM tblUser WHERE username = ? AND password = ? AND status = 'active'")
+    const r = this.getCon().prepare("SELECT * FROM tblUser WHERE username = ? AND password = ? AND status = 'active'")
       .get(username, password);
     if (r === undefined) return null;
-    const staff = this.con.prepare(
+    const staff = this.getCon().prepare(
       "SELECT u.*, s.role, s.mustChangePassword FROM tblStaff s JOIN tblUser u ON u.id = s.tblUserid WHERE s.tblUserid = ?",
     ).get(r.id);
     if (staff !== undefined) return toStaff(staff);
-    const customer = this.con.prepare(
+    const customer = this.getCon().prepare(
       "SELECT u.*, c.dataConsent FROM tblCustomer c JOIN tblUser u ON u.id = c.tblUserid WHERE c.tblUserid = ?",
     ).get(r.id);
     return customer === undefined ? null : toCustomer(customer);
   }
 
   checkDuplicate(username: string, email: string): boolean {
-    const r = this.con.prepare("SELECT 1 FROM tblUser WHERE username = ? OR email = ?").get(username.trim(), email.trim());
+    const r = this.getCon().prepare("SELECT 1 FROM tblUser WHERE username = ? OR email = ?").get(username.trim(), email.trim());
     return r !== undefined;
   }
 }

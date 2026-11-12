@@ -10,10 +10,15 @@ import { Staff } from "../../model/Staff.ts";
 import type { Order } from "../../model/Order.ts";
 
 export class HandoverView {
-  readonly outsubPackedList = new Table<Order>();
-  readonly subHandOver = new Button();
-  readonly outTrackingCode = new Label();
-  readonly outMessage = new Label();
+  private readonly outsubPackedList = new Table<Order>();
+  private readonly subHandOver = new Button();
+  private readonly outTrackingCode = new Label();
+  private readonly outMessage = new Label();
+
+  getOutsubPackedList(): Table<Order> { return this.outsubPackedList; }
+  getSubHandOver(): Button { return this.subHandOver; }
+  getOutTrackingCode(): Label { return this.outTrackingCode; }
+  getOutMessage(): Label { return this.outMessage; }
 
   constructor() {
     this.outsubPackedList.onSelect(() => this.selectPacked());

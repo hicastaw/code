@@ -9,16 +9,16 @@ export class ShipmentDAO extends DAO {
   }
 
   createShipment(orderId: number, s: Shipment): number {
-    this.con.prepare(
+    this.getCon().prepare(
       `INSERT INTO tblShipment (trackingCode, weight, codAmount, status, tblOrderid) VALUES (?, ?, ?, ?, ?)
        ON CONFLICT (tblOrderid) DO UPDATE SET codAmount = excluded.codAmount, status = excluded.status,
          weight = CASE WHEN excluded.weight > 0 THEN excluded.weight ELSE weight END`,
     ).run(s.getTrackingCode() || null, s.getWeight(), s.getCodAmount(), s.getStatus() || "created", orderId);
-    const r = this.con.prepare("SELECT id FROM tblShipment WHERE tblOrderid = ?").get(orderId)!;
+    const r = this.getCon().prepare("SELECT id FROM tblShipment WHERE tblOrderid = ?").get(orderId)!;
     return Number(r.id);
   }
 
   updateTrackingCode(id: number, code: string): void {
-    this.con.prepare("UPDATE tblShipment SET trackingCode = ? WHERE id = ?").run(code, id);
+    this.getCon().prepare("UPDATE tblShipment SET trackingCode = ? WHERE id = ?").run(code, id);
   }
 }

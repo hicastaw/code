@@ -4,12 +4,18 @@ import { StaffDAO } from "../../dao/StaffDAO.ts";
 import { StaffListView } from "./StaffListView.ts";
 
 export class EditStaffView {
-  readonly inoutFullName = new Input();
-  readonly inoutEmail = new Input();
-  readonly inoutPhone = new Input();
-  readonly inoutRole = new Input();
-  readonly subSave = new Button();
+  private readonly inoutFullName = new Input();
+  private readonly inoutEmail = new Input();
+  private readonly inoutPhone = new Input();
+  private readonly inoutRole = new Input();
+  private readonly subSave = new Button();
   private staffId: number;
+
+  getInoutFullName(): Input { return this.inoutFullName; }
+  getInoutEmail(): Input { return this.inoutEmail; }
+  getInoutPhone(): Input { return this.inoutPhone; }
+  getInoutRole(): Input { return this.inoutRole; }
+  getSubSave(): Button { return this.subSave; }
 
   constructor(staffId: number) {
     this.staffId = staffId;

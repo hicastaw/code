@@ -3,7 +3,9 @@ import { Button, navigator } from "../common/controls.ts";
 import { OrderListView } from "./OrderListView.ts";
 
 export class SalesHomeView {
-  readonly subManageOrders = new Button();
+  private readonly subManageOrders = new Button();
+
+  getSubManageOrders(): Button { return this.subManageOrders; }
 
   constructor() {
     this.subManageOrders.onClick(() => this.manageOrders());

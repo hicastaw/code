@@ -11,18 +11,18 @@ export class ProductVariantDAO extends DAO {
   }
 
   getVariants(productId: number): ProductVariant[] {
-    return this.con.prepare("SELECT * FROM tblProductVariant WHERE tblProductid = ? ORDER BY price")
+    return this.getCon().prepare("SELECT * FROM tblProductVariant WHERE tblProductid = ? ORDER BY price")
       .all(productId).map((r) => toProductVariant(r));
   }
 
   checkStock(ids: number[]): ProductVariant[] {
     if (ids.length === 0) return [];
-    return this.con.prepare(`SELECT * FROM tblProductVariant WHERE id IN (${ids.map(() => "?").join(", ")})`)
+    return this.getCon().prepare(`SELECT * FROM tblProductVariant WHERE id IN (${ids.map(() => "?").join(", ")})`)
       .all(...ids).map((r) => toProductVariant(r));
   }
 
   reserveStock(items: OrderItem[]): void {
-    const reserve = this.con.prepare(
+    const reserve = this.getCon().prepare(
       `UPDATE tblProductVariant SET reservedQuantity = reservedQuantity + ?
        WHERE id = ? AND stockQuantity - reservedQuantity >= ?`);
     for (const it of items) {
@@ -32,13 +32,13 @@ export class ProductVariantDAO extends DAO {
   }
 
   releaseStock(items: OrderItem[]): void {
-    const release = this.con.prepare(
+    const release = this.getCon().prepare(
       "UPDATE tblProductVariant SET reservedQuantity = MAX(reservedQuantity - ?, 0) WHERE id = ?");
     for (const it of items) release.run(it.getQuantity(), it.getVariant()!.getId());
   }
 
   deductStock(items: OrderItem[]): void {
-    const deduct = this.con.prepare(
+    const deduct = this.getCon().prepare(
       `UPDATE tblProductVariant SET stockQuantity = stockQuantity - ?, reservedQuantity = MAX(reservedQuantity - ?, 0)
        WHERE id = ?`);
     for (const it of items) deduct.run(it.getQuantity(), it.getQuantity(), it.getVariant()!.getId());

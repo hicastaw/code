@@ -7,12 +7,19 @@ import { LockStaffView } from "./LockStaffView.ts";
 import type { Staff } from "../../model/Staff.ts";
 
 export class StaffListView {
-  readonly inName = new Input();
-  readonly inRole = new Select();
-  readonly subSearch = new Button();
-  readonly outsubStaffList = new Table<Staff>();
-  readonly subAdd = new Button();
-  readonly subLock = new Button();
+  private readonly inName = new Input();
+  private readonly inRole = new Select();
+  private readonly subSearch = new Button();
+  private readonly outsubStaffList = new Table<Staff>();
+  private readonly subAdd = new Button();
+  private readonly subLock = new Button();
+
+  getInName(): Input { return this.inName; }
+  getInRole(): Select { return this.inRole; }
+  getSubSearch(): Button { return this.subSearch; }
+  getOutsubStaffList(): Table<Staff> { return this.outsubStaffList; }
+  getSubAdd(): Button { return this.subAdd; }
+  getSubLock(): Button { return this.subLock; }
 
   constructor() {
     this.subSearch.onClick(() => this.search());
@@ -20,7 +27,7 @@ export class StaffListView {
     this.subAdd.onClick(() => this.add());
     this.subLock.onClick(() => this.lock());
     this.inRole.options = ["", "sales_staff", "warehouse_staff", "administrator"];
-    this.inRole.labels = ["Mọi vai trò", "Sales Staff", "Warehouse Staff", "Administrator"];
+    this.inRole.labels = ["Mọi vai trò", "Nhân viên bán hàng", "Nhân viên kho", "Quản trị viên"];
     this.outsubStaffList.rows = new StaffDAO().getStaffList();
   }
 
@@ -45,8 +52,8 @@ export class StaffListView {
     if (staff === null) throw new Error("Chọn tài khoản cần khóa hoặc mở khóa.");
     if (staff.getId() === session.user?.getId()) throw new Error("Không thể khóa tài khoản đang đăng nhập.");
     const page = new LockStaffView();
-    page.outStaffInfo.text = staff.getFullName();
-    page.outStaffInfo.data = staff;
+    page.getOutStaffInfo().text = staff.getFullName();
+    page.getOutStaffInfo().data = staff;
     navigator.goTo(page);
   }
 }

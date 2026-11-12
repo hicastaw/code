@@ -10,7 +10,7 @@ export class VoucherDAO extends DAO {
   }
 
   checkVoucher(code: string, subtotal: number): Voucher | null {
-    const r = this.con.prepare(
+    const r = this.getCon().prepare(
       `SELECT * FROM tblVoucher WHERE code = ? AND date('now') BETWEEN startDate AND endDate
        AND usedCount < usageLimit AND minOrderValue <= ?`,
     ).get(code.trim(), subtotal);

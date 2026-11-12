@@ -2,6 +2,7 @@
 import { Button, Label, Select, Table, navigator, session } from "../common/controls.ts";
 import { CustomerDAO } from "../../dao/CustomerDAO.ts";
 import { InteractionEventDAO } from "../../dao/InteractionEventDAO.ts";
+import { ProductDAO } from "../../dao/ProductDAO.ts";
 import { MultimodalSearchService } from "../../service/ai/MultimodalSearchService.ts";
 import { ProductDetailView } from "./ProductDetailView.ts";
 import { Customer } from "../../model/Customer.ts";
@@ -9,13 +10,20 @@ import { InteractionEvent } from "../../model/InteractionEvent.ts";
 import type { Product } from "../../model/Product.ts";
 
 export class SearchResultView {
-  readonly outsubResultList = new Table<Product>();
-  readonly inBrand = new Select();
-  readonly inPriceRange = new Select();
-  readonly inSortBy = new Select();
-  readonly subFilter = new Button();
-  readonly outMessage = new Label();
+  private readonly outsubResultList = new Table<Product>();
+  private readonly inBrand = new Select();
+  private readonly inPriceRange = new Select();
+  private readonly inSortBy = new Select();
+  private readonly subFilter = new Button();
+  private readonly outMessage = new Label();
   private query: string;
+
+  getOutsubResultList(): Table<Product> { return this.outsubResultList; }
+  getInBrand(): Select { return this.inBrand; }
+  getInPriceRange(): Select { return this.inPriceRange; }
+  getInSortBy(): Select { return this.inSortBy; }
+  getSubFilter(): Button { return this.subFilter; }
+  getOutMessage(): Label { return this.outMessage; }
 
   constructor(query: string) {
     this.query = query;
@@ -26,9 +34,6 @@ export class SearchResultView {
     this.inPriceRange.options = ["", "0-1000000", "1000000-5000000", "5000000-15000000", "15000000-999999999"];
     this.inPriceRange.labels = ["Mọi mức giá", "Dưới 1 triệu", "1 - 5 triệu", "5 - 15 triệu", "Trên 15 triệu"];
   }
-
-  /** Results before filtering, used by filter(). */
-  private all: Product[] = [];
 
   /** Searches the query with AI-2 (keyword search when the embedding model is not available). */
   async search(): Promise<void> {
@@ -44,7 +49,8 @@ export class SearchResultView {
 
   /** Shows a result list and fills the brand filter from it. */
   show(products: Product[], title: string): void {
-    this.all = products;
+    // Image search has no text: its query is the ordered candidate IDs, not another hidden field.
+    if (this.query === "") this.query = "image:" + JSON.stringify(products.map((p) => p.getId()));
     this.outsubResultList.rows = products;
     this.outMessage.text = products.length === 0 ? "Không tìm thấy sản phẩm phù hợp." : `${products.length} sản phẩm`;
     this.outMessage.data = title;
@@ -57,17 +63,20 @@ export class SearchResultView {
     navigator.goTo(new ProductDetailView(this.outsubResultList.selected!.getId()));
   }
 
-  private filter(): void {
-    const base = this.all;
-    const brand = this.inBrand.value;
+  private async filter(): Promise<void> {
+    const candidateIds: number[] = this.query.startsWith("image:")
+      ? JSON.parse(this.query.slice(6)) as number[]
+      : (await new MultimodalSearchService().searchByText(this.query)).map((p) => p.getId());
     const range = this.inPriceRange.value === "" ? null : this.inPriceRange.value.split("-").map(Number);
-    const price = (p: Product) => Math.min(...p.getVariants().map((v) => v.getPrice()));
-    let rows = base.filter((p) => (brand === "" || String(p.getBrand()?.getId()) === brand)
-      && (range === null || (price(p) >= range[0] && price(p) <= range[1])));
-    if (this.inSortBy.value === "price_asc") rows = [...rows].sort((a, b) => price(a) - price(b));
-    if (this.inSortBy.value === "price_desc") rows = [...rows].sort((a, b) => price(b) - price(a));
-    if (this.inSortBy.value === "name") rows = [...rows].sort((a, b) => a.getName().localeCompare(b.getName(), "vi"));
+    const sort = this.inSortBy.value;
+    // ProductDAO owns filtering and sorting for both text and image candidates (method-map).
+    const rows = new ProductDAO().searchByKeyword("", {
+      candidateIds, brandId: this.inBrand.value === "" ? undefined : Number(this.inBrand.value),
+      minPrice: range?.[0], maxPrice: range?.[1],
+      sortBy: sort === "price_asc" || sort === "price_desc" || sort === "name" ? sort : undefined,
+    });
     this.outsubResultList.rows = rows;
-    this.outMessage.text = rows.length === 0 ? "Không có sản phẩm phù hợp với bộ lọc." : `${rows.length} sản phẩm`;
+    this.outsubResultList.selected = null;
+    this.outMessage.text = rows.length === 0 ? "Không có sản phẩm nào khớp bộ lọc. Bạn thử bỏ bớt điều kiện." : `${rows.length} sản phẩm`;
   }
 }

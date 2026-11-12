@@ -7,7 +7,9 @@ export type Row = Record<string, SQLOutputValue>;
 /** Base class of all DAO classes: holds the connection shared by all DAO objects. */
 export abstract class DAO {
   private static shared: Connection | null = null;
-  protected con: Connection;
+  private con: Connection;
+
+  getCon(): Connection { return this.con; }
 
   constructor() {
     if (DAO.shared === null) {

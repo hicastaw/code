@@ -4,8 +4,11 @@ import { HandoverView } from "./HandoverView.ts";
 import { PrepareListView } from "./PrepareListView.ts";
 
 export class WarehouseHomeView {
-  readonly subPrepareOrders = new Button();
-  readonly subHandOver = new Button();
+  private readonly subPrepareOrders = new Button();
+  private readonly subHandOver = new Button();
+
+  getSubPrepareOrders(): Button { return this.subPrepareOrders; }
+  getSubHandOver(): Button { return this.subHandOver; }
 
   constructor() {
     this.subPrepareOrders.onClick(() => this.prepareOrders());

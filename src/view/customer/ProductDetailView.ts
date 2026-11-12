@@ -14,15 +14,24 @@ import type { ProductVariant } from "../../model/ProductVariant.ts";
 import type { Review } from "../../model/Review.ts";
 
 export class ProductDetailView {
-  readonly outProductInfo = new Label();
-  readonly outVariantList = new Table<ProductVariant>();
-  readonly outReviewList = new Table<Review>();
-  readonly outsubSimilarList = new Table<Product>();
-  readonly inVariant = new Select();
-  readonly inQuantity = new Input();
-  readonly subAddToCart = new Button();
-  readonly outMessage = new Label();
+  private readonly outProductInfo = new Label();
+  private readonly outVariantList = new Table<ProductVariant>();
+  private readonly outReviewList = new Table<Review>();
+  private readonly outsubSimilarList = new Table<Product>();
+  private readonly inVariant = new Select();
+  private readonly inQuantity = new Input();
+  private readonly subAddToCart = new Button();
+  private readonly outMessage = new Label();
   private productId: number;
+
+  getOutProductInfo(): Label { return this.outProductInfo; }
+  getOutVariantList(): Table<ProductVariant> { return this.outVariantList; }
+  getOutReviewList(): Table<Review> { return this.outReviewList; }
+  getOutsubSimilarList(): Table<Product> { return this.outsubSimilarList; }
+  getInVariant(): Select { return this.inVariant; }
+  getInQuantity(): Input { return this.inQuantity; }
+  getSubAddToCart(): Button { return this.subAddToCart; }
+  getOutMessage(): Label { return this.outMessage; }
 
   constructor(productId: number) {
     this.productId = productId;
@@ -62,9 +71,9 @@ export class ProductDetailView {
 
   private addToCart(): void {
     const user = session.user;
-    if (!(user instanceof Customer)) throw new Error("Vui lòng đăng nhập bằng tài khoản khách hàng.");
+    if (!(user instanceof Customer)) throw new Error("Bạn đăng nhập bằng tài khoản khách hàng để mua hàng nhé.");
     const variant = this.outVariantList.rows.find((v) => String(v.getId()) === this.inVariant.value);
-    if (variant === undefined) throw new Error("Chọn phiên bản sản phẩm.");
+    if (variant === undefined) throw new Error("Bạn chọn một phiên bản trước nhé.");
     const quantity = Math.floor(Number(this.inQuantity.value));
     if (!(quantity >= 1)) throw new Error("Số lượng phải từ 1 trở lên.");
     if (quantity > variant.getStockQuantity() - variant.getReservedQuantity()) {

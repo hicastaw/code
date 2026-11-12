@@ -6,18 +6,26 @@ import { StaffListView } from "./StaffListView.ts";
 import { Staff } from "../../model/Staff.ts";
 
 export class AddStaffView {
-  readonly inFullName = new Input();
-  readonly inUsername = new Input();
-  readonly inEmail = new Input();
-  readonly inPhone = new Input();
-  readonly inPassword = new Input();
-  readonly inRole = new Select();
-  readonly subSave = new Button();
+  private readonly inFullName = new Input();
+  private readonly inUsername = new Input();
+  private readonly inEmail = new Input();
+  private readonly inPhone = new Input();
+  private readonly inPassword = new Input();
+  private readonly inRole = new Select();
+  private readonly subSave = new Button();
+
+  getInFullName(): Input { return this.inFullName; }
+  getInUsername(): Input { return this.inUsername; }
+  getInEmail(): Input { return this.inEmail; }
+  getInPhone(): Input { return this.inPhone; }
+  getInPassword(): Input { return this.inPassword; }
+  getInRole(): Select { return this.inRole; }
+  getSubSave(): Button { return this.subSave; }
 
   constructor() {
     this.subSave.onClick(() => this.save());
     this.inRole.options = ["", "sales_staff", "warehouse_staff", "administrator"].slice(1);
-    this.inRole.labels = ["Mọi vai trò", "Sales Staff", "Warehouse Staff", "Administrator"].slice(1);
+    this.inRole.labels = ["Mọi vai trò", "Nhân viên bán hàng", "Nhân viên kho", "Quản trị viên"].slice(1);
     this.inRole.value = "sales_staff";
   }
 

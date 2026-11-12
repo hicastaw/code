@@ -9,13 +9,20 @@ import { Staff } from "../../model/Staff.ts";
 import type { OrderItem } from "../../model/OrderItem.ts";
 
 export class PackingView {
-  readonly outItemList = new Table<OrderItem>();
-  readonly inWeight = new Input();
-  readonly subConfirmPacking = new Button();
-  readonly inNote = new Input();
-  readonly subSaveNote = new Button();
-  readonly outMessage = new Label();
+  private readonly outItemList = new Table<OrderItem>();
+  private readonly inWeight = new Input();
+  private readonly subConfirmPacking = new Button();
+  private readonly inNote = new Input();
+  private readonly subSaveNote = new Button();
+  private readonly outMessage = new Label();
   private orderId: number;
+
+  getOutItemList(): Table<OrderItem> { return this.outItemList; }
+  getInWeight(): Input { return this.inWeight; }
+  getSubConfirmPacking(): Button { return this.subConfirmPacking; }
+  getInNote(): Input { return this.inNote; }
+  getSubSaveNote(): Button { return this.subSaveNote; }
+  getOutMessage(): Label { return this.outMessage; }
 
   constructor(orderId: number) {
     this.orderId = orderId;
@@ -27,7 +34,7 @@ export class PackingView {
   private confirmPacking(): void {
     const weight = Number(this.inWeight.value);
     if (!(weight > 0)) {
-      this.outMessage.text = "Nhập khối lượng kiện hàng (kg).";
+      this.outMessage.text = "Nhập khối lượng kiện hàng, tính bằng kg.";
       return;
     }
     if (!new OrderDAO().confirmPacking(this.orderId, weight)) {

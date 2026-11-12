@@ -12,50 +12,50 @@ export class StaffDAO extends DAO {
   }
 
   getStaffList(): Staff[] {
-    return this.con.prepare(`${SELECT} ORDER BY u.fullName`).all().map((r) => toStaff(r));
+    return this.getCon().prepare(`${SELECT} ORDER BY u.fullName`).all().map((r) => toStaff(r));
   }
 
   searchStaffByName(name: string): Staff[] {
-    return this.con.prepare(`${SELECT} WHERE u.fullName LIKE ? ORDER BY u.fullName`)
+    return this.getCon().prepare(`${SELECT} WHERE u.fullName LIKE ? ORDER BY u.fullName`)
       .all(`%${name.trim()}%`).map((r) => toStaff(r));
   }
 
   searchStaffByRole(role: string): Staff[] {
-    return this.con.prepare(`${SELECT} WHERE s.role = ? ORDER BY u.fullName`).all(role).map((r) => toStaff(r));
+    return this.getCon().prepare(`${SELECT} WHERE s.role = ? ORDER BY u.fullName`).all(role).map((r) => toStaff(r));
   }
 
   addStaff(s: Staff): number {
-    this.con.exec("BEGIN");
+    this.getCon().exec("BEGIN");
     try {
-      const { lastInsertRowid } = this.con.prepare(
+      const { lastInsertRowid } = this.getCon().prepare(
         "INSERT INTO tblUser (username, password, fullName, email, phone, status) VALUES (?, ?, ?, ?, ?, 'active')",
       ).run(s.getUsername(), s.getPassword(), s.getFullName(), s.getEmail(), s.getPhone());
       const id = Number(lastInsertRowid);
-      this.con.prepare("INSERT INTO tblStaff (tblUserid, role, mustChangePassword) VALUES (?, ?, 1)").run(id, s.getRole());
-      this.con.exec("COMMIT");
+      this.getCon().prepare("INSERT INTO tblStaff (tblUserid, role, mustChangePassword) VALUES (?, ?, 1)").run(id, s.getRole());
+      this.getCon().exec("COMMIT");
       s.setId(id);
       return id;
     } catch (e) {
-      this.con.exec("ROLLBACK");
+      this.getCon().exec("ROLLBACK");
       throw e;
     }
   }
 
   updateStaff(s: Staff): boolean {
-    const a = this.con.prepare("UPDATE tblUser SET fullName = ?, email = ?, phone = ? WHERE id = ?")
+    const a = this.getCon().prepare("UPDATE tblUser SET fullName = ?, email = ?, phone = ? WHERE id = ?")
       .run(s.getFullName(), s.getEmail(), s.getPhone(), s.getId());
-    this.con.prepare("UPDATE tblStaff SET role = ? WHERE tblUserid = ?").run(s.getRole(), s.getId());
+    this.getCon().prepare("UPDATE tblStaff SET role = ? WHERE tblUserid = ?").run(s.getRole(), s.getId());
     return Number(a.changes) === 1;
   }
 
   lockStaff(id: number): boolean {
-    const { changes } = this.con.prepare(
+    const { changes } = this.getCon().prepare(
       "UPDATE tblUser SET status = 'locked' WHERE id = ? AND id IN (SELECT tblUserid FROM tblStaff)").run(id);
     return Number(changes) === 1;
   }
 
   unlockStaff(id: number): boolean {
-    const { changes } = this.con.prepare(
+    const { changes } = this.getCon().prepare(
       "UPDATE tblUser SET status = 'active' WHERE id = ? AND id IN (SELECT tblUserid FROM tblStaff)").run(id);
     return Number(changes) === 1;
   }

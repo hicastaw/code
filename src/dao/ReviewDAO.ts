@@ -10,7 +10,7 @@ export class ReviewDAO extends DAO {
   }
 
   getReviews(productId: number): Review[] {
-    return this.con.prepare(
+    return this.getCon().prepare(
       `SELECT r.* FROM tblReview r JOIN tblOrderItem oi ON oi.id = r.tblOrderItemid
        JOIN tblProductVariant v ON v.id = oi.tblProductVariantid
        WHERE v.tblProductid = ? ORDER BY r.createdAt DESC`,

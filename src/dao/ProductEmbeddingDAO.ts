@@ -23,7 +23,7 @@ export class ProductEmbeddingDAO extends DAO {
 
   searchByVector(v: Float32Array, k: number): number[] {
     const scores = new Map<number, number>();               // product id -> best similarity
-    for (const r of this.con.prepare("SELECT tblProductid, vector FROM tblProductEmbedding WHERE modality <> 'behavior'").all()) {
+    for (const r of this.getCon().prepare("SELECT tblProductid, vector FROM tblProductEmbedding WHERE modality <> 'behavior'").all()) {
       const u = toProductEmbedding(r).getVector();
       if (u.length !== v.length) continue;                    // vector of another model
       const s = cosine(v, u);
@@ -37,12 +37,12 @@ export class ProductEmbeddingDAO extends DAO {
     // AI-1: the behaviour vector learned from the purchases (item-based collaborative filtering) comes first;
     // a product nobody has bought yet falls back to its photo (content-based, Chapter 3)
     for (const modality of ["behavior", "image"]) {
-      const r = this.con.prepare(
+      const r = this.getCon().prepare(
         "SELECT vector, modelName FROM tblProductEmbedding WHERE tblProductid = ? AND modality = ? ORDER BY createdAt DESC LIMIT 1",
       ).get(productId, modality);
       if (r === undefined) continue;
       const v = toProductEmbedding(r).getVector();
-      const scores = this.con.prepare(
+      const scores = this.getCon().prepare(
         "SELECT tblProductid, vector FROM tblProductEmbedding WHERE modality = ? AND modelName = ? AND tblProductid <> ?",
       ).all(modality, String(r.modelName), productId)
         .map((o) => ({ id: Number(o.tblProductid), s: cosine(v, toProductEmbedding(o).getVector()) }))

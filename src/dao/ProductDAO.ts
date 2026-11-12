@@ -5,6 +5,7 @@ import { toBrand, toCategory, toProduct, toProductImage, toProductVariant } from
 
 /** Filter and sort options of the search result page. */
 export interface ProductFilter {
+  candidateIds?: number[];
   brandId?: number;
   minPrice?: number;
   maxPrice?: number;
@@ -41,36 +42,46 @@ export class ProductDAO extends DAO {
       "(p.name LIKE ? OR p.description LIKE ? OR b.name LIKE ? OR c.name LIKE ?)"];
     const k = `%${keyword.trim()}%`;
     const args: (string | number)[] = [k, k, k, k];
+    if (f.candidateIds !== undefined) {
+      if (f.candidateIds.length === 0) return [];
+      where.push(`p.id IN (${f.candidateIds.map(() => "?").join(", ")})`);
+      args.push(...f.candidateIds);
+    }
     if (f.brandId !== undefined) {
       where.push("p.tblBrandid = ?");
       args.push(f.brandId);
     }
     const order = { price_asc: "m.minPrice ASC", price_desc: "m.minPrice DESC", name: "p.name" }[f.sortBy ?? "name"];
-    const rows = this.con.prepare(
+    const rows = this.getCon().prepare(
       `${SELECT} JOIN (SELECT tblProductid, MIN(price) AS minPrice FROM tblProductVariant
          GROUP BY tblProductid) m ON m.tblProductid = p.id
        WHERE ${where.join(" AND ")} AND m.minPrice BETWEEN ? AND ? ORDER BY ${order}`,
     ).all(...args, f.minPrice ?? 0, f.maxPrice ?? Number.MAX_SAFE_INTEGER);
-    return withParts(this.con, rows);
+    const products = withParts(this.getCon(), rows);
+    if (f.candidateIds !== undefined && f.sortBy === undefined) {
+      const rank = new Map(f.candidateIds.map((id, i) => [id, i]));
+      products.sort((a, b) => rank.get(a.getId())! - rank.get(b.getId())!);
+    }
+    return products;
   }
 
   getProductDetail(id: number): Product | null {
-    const r = this.con.prepare(`${SELECT} WHERE p.id = ? AND p.status = 'visible'`).get(id);
-    return r === undefined ? null : withParts(this.con, [r])[0];
+    const r = this.getCon().prepare(`${SELECT} WHERE p.id = ? AND p.status = 'visible'`).get(id);
+    return r === undefined ? null : withParts(this.getCon(), [r])[0];
   }
 
   getProductsByIds(ids: number[]): Product[] {
     if (ids.length === 0) return [];
-    const rows = this.con.prepare(
+    const rows = this.getCon().prepare(
       `${SELECT} WHERE p.status = 'visible' AND p.id IN (${ids.map(() => "?").join(", ")})`,
     ).all(...ids);
-    const products = withParts(this.con, rows);
+    const products = withParts(this.getCon(), rows);
     return products.sort((a, b) => ids.indexOf(a.getId()) - ids.indexOf(b.getId()));   // keep the ranking
   }
 
   getPopularInStock(categoryId: number, limit: number): Product[] {
     // popularity = number of order lines + number of customer interactions; categoryId 0 = all categories
-    const rows = this.con.prepare(
+    const rows = this.getCon().prepare(
       `${SELECT} WHERE p.status = 'visible' AND (? = 0 OR p.tblCategoryid = ?)
          AND EXISTS (SELECT 1 FROM tblProductVariant v
                      WHERE v.tblProductid = p.id AND v.stockQuantity > v.reservedQuantity)
@@ -79,6 +90,6 @@ export class ProductDAO extends DAO {
               + (SELECT COUNT(*) FROM tblInteractionEvent e WHERE e.tblProductid = p.id) DESC, p.id
        LIMIT ?`,
     ).all(categoryId, categoryId, limit);
-    return withParts(this.con, rows);
+    return withParts(this.getCon(), rows);
   }
 }

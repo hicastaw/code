@@ -11,14 +11,14 @@ export class InteractionEventDAO extends DAO {
   }
 
   logEvent(e: InteractionEvent): void {
-    this.con.prepare(
+    this.getCon().prepare(
       `INSERT INTO tblInteractionEvent (type, content, sessionId, tblCustomerid, tblProductid)
        VALUES (?, ?, ?, ?, ?)`,
     ).run(e.getType(), e.getContent() || null, e.getSessionId(), e.getCustomer()!.getId(), e.getProduct()?.getId() ?? null);
   }
 
   getRecentByCustomer(customerId: number): InteractionEvent[] {
-    const rows = this.con.prepare(
+    const rows = this.getCon().prepare(
       "SELECT * FROM tblInteractionEvent WHERE tblCustomerid = ? ORDER BY createdAt DESC, id DESC LIMIT 50",
     ).all(customerId);
     return rows.map((r) => {

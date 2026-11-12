@@ -10,10 +10,15 @@ import { Payment } from "../../model/Payment.ts";
 import { Staff } from "../../model/Staff.ts";
 
 export class CancelOrderView {
-  readonly outOrderCode = new Label();
-  readonly inCancelReason = new Select();
-  readonly subConfirmCancel = new Button();
-  readonly outMessage = new Label();
+  private readonly outOrderCode = new Label();
+  private readonly inCancelReason = new Select();
+  private readonly subConfirmCancel = new Button();
+  private readonly outMessage = new Label();
+
+  getOutOrderCode(): Label { return this.outOrderCode; }
+  getInCancelReason(): Select { return this.inCancelReason; }
+  getSubConfirmCancel(): Button { return this.subConfirmCancel; }
+  getOutMessage(): Label { return this.outMessage; }
 
   constructor() {
     this.subConfirmCancel.onClick(() => this.confirmCancel());

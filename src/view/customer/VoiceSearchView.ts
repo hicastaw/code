@@ -3,20 +3,25 @@ import { Button, Label, navigator } from "../common/controls.ts";
 import { SearchResultView } from "./SearchResultView.ts";
 
 export class VoiceSearchView {
-  readonly outListeningStatus = new Label();
-  readonly outRecognizedText = new Label();
-  readonly subStop = new Button();
-  readonly outMessage = new Label();
+  private readonly outListeningStatus = new Label();
+  private readonly outRecognizedText = new Label();
+  private readonly subStop = new Button();
+  private readonly outMessage = new Label();
+
+  getOutListeningStatus(): Label { return this.outListeningStatus; }
+  getOutRecognizedText(): Label { return this.outRecognizedText; }
+  getSubStop(): Button { return this.subStop; }
+  getOutMessage(): Label { return this.outMessage; }
 
   constructor() {
     this.subStop.onClick(() => this.stop());
-    this.outListeningStatus.text = "Đang nghe... Hãy nói tên sản phẩm bạn cần.";
+    this.outListeningStatus.text = "Nova đang nghe, mời bạn nói tên sản phẩm cần tìm.";
   }
 
   private async stop(): Promise<void> {
     const text = this.outRecognizedText.text.trim();
     if (text === "") {
-      this.outMessage.text = "Chưa nhận được giọng nói. Hãy bấm micro và nói lại.";
+      this.outMessage.text = "Nova chưa nghe thấy gì. Bấm micro và nói lại nhé.";
       return;
     }
     const page = new SearchResultView(text);

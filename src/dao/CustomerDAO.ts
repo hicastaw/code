@@ -8,7 +8,7 @@ export class CustomerDAO extends DAO {
   }
 
   checkConsent(customerId: number): boolean {
-    const r = this.con.prepare("SELECT dataConsent FROM tblCustomer WHERE tblUserid = ?").get(customerId);
+    const r = this.getCon().prepare("SELECT dataConsent FROM tblCustomer WHERE tblUserid = ?").get(customerId);
     return r !== undefined && r.dataConsent === 1;
   }
 }

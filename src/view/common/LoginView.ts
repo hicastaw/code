@@ -8,9 +8,13 @@ import { WarehouseHomeView } from "../staff/WarehouseHomeView.ts";
 import { Staff } from "../../model/Staff.ts";
 
 export class LoginView {
-  readonly inUsername = new Input();
-  readonly inPassword = new Input();
-  readonly subLogin = new Button();
+  private readonly inUsername = new Input();
+  private readonly inPassword = new Input();
+  private readonly subLogin = new Button();
+
+  getInUsername(): Input { return this.inUsername; }
+  getInPassword(): Input { return this.inPassword; }
+  getSubLogin(): Button { return this.subLogin; }
 
   constructor() {
     this.subLogin.onClick(() => this.login());
@@ -22,7 +26,7 @@ export class LoginView {
     }
     // the sample data stores "hash$" + password; a real hash (scrypt) replaces it for production
     const user = new UserDAO().checkLogin(this.inUsername.value.trim(), "hash$" + this.inPassword.value);
-    if (user === null) throw new Error("Sai tên đăng nhập hoặc mật khẩu, hoặc tài khoản đã bị khóa.");
+    if (user === null) throw new Error("Tên đăng nhập hoặc mật khẩu chưa đúng. Nếu tài khoản bị khóa, hãy liên hệ quản trị viên.");
     session.user = user;
     if (!(user instanceof Staff)) navigator.goTo(new HomeView());
     else if (user.getRole() === "administrator") navigator.goTo(new AdminHomeView());

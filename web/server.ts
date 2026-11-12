@@ -8,8 +8,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize } from "node:path";
 import { setup, WEB_DB } from "./setup.ts";
 import { snapshot } from "./snapshot.ts";
+import { act } from "./view-controls.ts";
 import { renderVnpay, placeholder } from "./vnpay.ts";
-import { Button, File as FileControl, Input, Label, Select, Table, navigator, session } from "../src/view/common/controls.ts";
+import { navigator, session } from "../src/view/common/controls.ts";
 import { Staff } from "../src/model/Staff.ts";
 import { LoginView } from "../src/view/common/LoginView.ts";
 import { HomeView } from "../src/view/customer/HomeView.ts";
@@ -88,28 +89,6 @@ function state() {
   return snapshot(page, seq, session.user, flash, history.length > 0);
 }
 
-/**
- * Copies the values into the controls of the view, then presses the button / selects the row named by act.
- * values: { attribute: string | Blob }; a key "<table>__sel" selects a row without opening it.
- */
-async function act(view: Record<string, unknown>, values: Iterable<[string, unknown]>, action: string): Promise<void> {
-  for (const [k, v] of values) {
-    if (k.endsWith("__sel")) {
-      const t = view[k.slice(0, -5)];
-      if (t instanceof Table) t.selected = t.rows[Number(v)] ?? null;
-      continue;
-    }
-    const c = view[k];
-    if ((c instanceof Input || c instanceof Select) && typeof v === "string") c.value = v;
-    else if (c instanceof Label && typeof v === "string") c.text = v;         // filled by the browser (voice)
-    else if (c instanceof FileControl && v instanceof Blob) c.value = v.size > 0 ? v : null;
-  }
-  const [name, row] = action.split(":");
-  const c = view[name];
-  if (c instanceof Button) await c.click();
-  else if (c instanceof Table && c.rows[Number(row)] !== undefined) await c.select(c.rows[Number(row)]);
-}
-
 function vnpSign(params: [string, string][]): string {
   const query = new URLSearchParams([...params].sort(([a], [b]) => (a < b ? -1 : 1))).toString();
   return `${query}&vnp_SecureHash=${createHmac("sha512", SECRET).update(query).digest("hex")}`;
@@ -148,7 +127,7 @@ createServer(async (req, res) => {
           values = Object.entries(body.values ?? {});
           action = body.act ?? "";
         }
-        await act(page as Record<string, unknown>, values, action);
+        await act(page, values, action);
       } catch (e) {
         flash = (e as Error).message;
       }

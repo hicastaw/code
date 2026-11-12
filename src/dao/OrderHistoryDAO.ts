@@ -9,7 +9,7 @@ export class OrderHistoryDAO extends DAO {
   }
 
   addHistory(orderId: number, h: OrderHistory): void {
-    this.con.prepare(
+    this.getCon().prepare(
       `INSERT INTO tblOrderHistory (fromStatus, toStatus, note, changedAt, tblOrderid, tblStaffid)
        VALUES (?, ?, ?, datetime('now', 'localtime'), ?, ?)`,
     ).run(h.getFromStatus() || null, h.getToStatus(), h.getNote() || null, orderId, h.getStaff()?.getId() ?? null);

@@ -10,7 +10,7 @@ export class OrderItemDAO extends DAO {
   }
 
   getOrderItems(orderId: number): OrderItem[] {
-    const rows = this.con.prepare(
+    const rows = this.getCon().prepare(
       `SELECT v.*, oi.id AS oi_id, oi.quantity AS oi_quantity, oi.unitPrice AS oi_unitPrice, p.name AS p_name,
          (SELECT url FROM tblProductImage i WHERE i.tblProductid = p.id ORDER BY i.sortOrder, i.id LIMIT 1) AS p_image
        FROM tblOrderItem oi JOIN tblProductVariant v ON v.id = oi.tblProductVariantid

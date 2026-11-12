@@ -9,19 +9,19 @@ export class PaymentDAO extends DAO {
   }
 
   createPayment(orderId: number, p: Payment): number {
-    const { lastInsertRowid } = this.con.prepare(
+    const { lastInsertRowid } = this.getCon().prepare(
       "INSERT INTO tblPayment (type, amount, transactionId, status, tblOrderid) VALUES (?, ?, ?, ?, ?)",
     ).run(p.getType(), p.getAmount(), p.getTransactionId() || null, p.getStatus(), orderId);
     return Number(lastInsertRowid);
   }
 
   updatePaymentResult(p: Payment): void {
-    this.con.prepare("UPDATE tblPayment SET status = ?, transactionId = ? WHERE id = ?")
+    this.getCon().prepare("UPDATE tblPayment SET status = ?, transactionId = ? WHERE id = ?")
       .run(p.getStatus(), p.getTransactionId(), p.getId());
   }
 
   createRefund(orderId: number, p: Payment): number {
-    const { lastInsertRowid } = this.con.prepare(
+    const { lastInsertRowid } = this.getCon().prepare(
       "INSERT INTO tblPayment (type, amount, transactionId, status, tblOrderid) VALUES ('refund', ?, ?, ?, ?)",
     ).run(p.getAmount(), p.getTransactionId() || null, p.getStatus() || "pending", orderId);
     return Number(lastInsertRowid);

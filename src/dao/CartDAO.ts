@@ -10,10 +10,10 @@ export class CartDAO extends DAO {
   }
 
   getCart(customerId: number): Cart | null {
-    const c = this.con.prepare("SELECT * FROM tblCart WHERE tblCustomerid = ?").get(customerId);
+    const c = this.getCon().prepare("SELECT * FROM tblCart WHERE tblCustomerid = ?").get(customerId);
     if (c === undefined) return null;
     const cart = toCart(c);
-    const rows = this.con.prepare(
+    const rows = this.getCon().prepare(
       `SELECT v.*, ci.id AS ci_id, ci.quantity AS ci_quantity, p.name AS p_name,
          (SELECT url FROM tblProductImage i WHERE i.tblProductid = p.id ORDER BY i.sortOrder, i.id LIMIT 1) AS p_image
        FROM tblCartItem ci JOIN tblProductVariant v ON v.id = ci.tblProductVariantid
@@ -30,11 +30,11 @@ export class CartDAO extends DAO {
   }
 
   clearCart(cartId: number): void {
-    this.con.prepare("DELETE FROM tblCartItem WHERE tblCartid = ?").run(cartId);
+    this.getCon().prepare("DELETE FROM tblCartItem WHERE tblCartid = ?").run(cartId);
   }
 
   addToCart(customerId: number, variantId: number, quantity: number): void {
-    this.con.prepare(
+    this.getCon().prepare(
       `INSERT INTO tblCartItem (quantity, tblCartid, tblProductVariantid)
        SELECT ?, id, ? FROM tblCart WHERE tblCustomerid = ?
        ON CONFLICT (tblCartid, tblProductVariantid) DO UPDATE SET quantity = quantity + excluded.quantity`,

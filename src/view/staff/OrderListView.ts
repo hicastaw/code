@@ -5,9 +5,13 @@ import { OrderDetailView } from "./OrderDetailView.ts";
 import type { Order } from "../../model/Order.ts";
 
 export class OrderListView {
-  readonly inKeyword = new Input();
-  readonly subSearch = new Button();
-  readonly outsubOrderList = new Table<Order>();
+  private readonly inKeyword = new Input();
+  private readonly subSearch = new Button();
+  private readonly outsubOrderList = new Table<Order>();
+
+  getInKeyword(): Input { return this.inKeyword; }
+  getSubSearch(): Button { return this.subSearch; }
+  getOutsubOrderList(): Table<Order> { return this.outsubOrderList; }
 
   constructor() {
     this.subSearch.onClick(() => this.search());

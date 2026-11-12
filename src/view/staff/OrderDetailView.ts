@@ -10,13 +10,20 @@ import type { Order } from "../../model/Order.ts";
 import type { OrderItem } from "../../model/OrderItem.ts";
 
 export class OrderDetailView {
-  readonly outOrderInfo = new Label();
-  readonly outItemList = new Table<OrderItem>();
-  readonly outPaymentInfo = new Label();
-  readonly subConfirm = new Button();
-  readonly subCancel = new Button();
-  readonly outMessage = new Label();
+  private readonly outOrderInfo = new Label();
+  private readonly outItemList = new Table<OrderItem>();
+  private readonly outPaymentInfo = new Label();
+  private readonly subConfirm = new Button();
+  private readonly subCancel = new Button();
+  private readonly outMessage = new Label();
   private orderId: number;
+
+  getOutOrderInfo(): Label { return this.outOrderInfo; }
+  getOutItemList(): Table<OrderItem> { return this.outItemList; }
+  getOutPaymentInfo(): Label { return this.outPaymentInfo; }
+  getSubConfirm(): Button { return this.subConfirm; }
+  getSubCancel(): Button { return this.subCancel; }
+  getOutMessage(): Label { return this.outMessage; }
 
   constructor(orderId: number) {
     this.orderId = orderId;
@@ -37,14 +44,14 @@ export class OrderDetailView {
 
   private confirm(): void {
     if (!new OrderDAO().confirmOrder(this.orderId)) {
-      this.outMessage.text = "Chỉ xác nhận được đơn đang chờ xác nhận.";
+      this.outMessage.text = "Đơn này không còn ở trạng thái chờ xác nhận.";
       return;
     }
     const staff = session.user instanceof Staff ? session.user : null;
     new OrderHistoryDAO().addHistory(this.orderId,
       new OrderHistory({ fromStatus: "pending_confirmation", toStatus: "confirmed", staff }));
     const page = new OrderDetailView(this.orderId);       // show the new status
-    page.outMessage.text = "Đã xác nhận đơn hàng.";
+    page.getOutMessage().text = "Đã xác nhận đơn hàng.";
     navigator.goTo(page);
   }
 
@@ -54,7 +61,7 @@ export class OrderDetailView {
       throw new Error("Đơn đã đóng gói hoặc đang giao, không thể hủy.");
     }
     const page = new CancelOrderView();
-    page.outOrderCode.text = order.getOrderCode();
+    page.getOutOrderCode().text = order.getOrderCode();
     navigator.goTo(page);
   }
 }

@@ -5,7 +5,9 @@ import { PackingView } from "./PackingView.ts";
 import type { Order } from "../../model/Order.ts";
 
 export class PrepareListView {
-  readonly outsubOrderList = new Table<Order>();
+  private readonly outsubOrderList = new Table<Order>();
+
+  getOutsubOrderList(): Table<Order> { return this.outsubOrderList; }
 
   constructor() {
     this.outsubOrderList.onSelect(() => this.selectOrder());

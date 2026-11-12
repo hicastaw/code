@@ -6,9 +6,13 @@ import { Customer } from "../../model/Customer.ts";
 import type { CartItem } from "../../model/CartItem.ts";
 
 export class CartView {
-  readonly outItemList = new Table<CartItem>();
-  readonly outSubtotal = new Label();
-  readonly subCheckout = new Button();
+  private readonly outItemList = new Table<CartItem>();
+  private readonly outSubtotal = new Label();
+  private readonly subCheckout = new Button();
+
+  getOutItemList(): Table<CartItem> { return this.outItemList; }
+  getOutSubtotal(): Label { return this.outSubtotal; }
+  getSubCheckout(): Button { return this.subCheckout; }
 
   constructor() {
     this.subCheckout.onClick(() => this.checkout());
@@ -21,9 +25,9 @@ export class CartView {
 
   private checkout(): void {
     const user = session.user;
-    if (!(user instanceof Customer)) throw new Error("Vui lòng đăng nhập bằng tài khoản khách hàng.");
+    if (!(user instanceof Customer)) throw new Error("Bạn đăng nhập bằng tài khoản khách hàng để mua hàng nhé.");
     const cart = new CartDAO().getCart(user.getId());
     if (cart === null || cart.getItems().length === 0) throw new Error("Giỏ hàng đang trống.");
-    navigator.goTo(new CheckoutView(cart, user));
+    navigator.goTo(new CheckoutView(cart));
   }
 }

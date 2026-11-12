@@ -8,22 +8,28 @@ import { VoiceSearchView } from "./VoiceSearchView.ts";
 import type { Product } from "../../model/Product.ts";
 
 export class HomeView {
-  readonly inKeyword = new Input();
-  readonly subSearch = new Button();
-  readonly subSearchByImage = new Button();
-  readonly subSearchByVoice = new Button();
-  readonly outsubFeaturedList = new Table<Product>();
+  private readonly inKeyword = new Input();
+  private readonly subSearch = new Button();
+  private readonly subSearchByImage = new Button();
+  private readonly subSearchByVoice = new Button();
+  private readonly outsubFeaturedList = new Table<Product>();
+
+  getInKeyword(): Input { return this.inKeyword; }
+  getSubSearch(): Button { return this.subSearch; }
+  getSubSearchByImage(): Button { return this.subSearchByImage; }
+  getSubSearchByVoice(): Button { return this.subSearchByVoice; }
+  getOutsubFeaturedList(): Table<Product> { return this.outsubFeaturedList; }
 
   constructor() {
     this.subSearch.onClick(() => this.search());
     this.subSearchByImage.onClick(() => this.searchByImage());
     this.subSearchByVoice.onClick(() => this.searchByVoice());
     this.outsubFeaturedList.onSelect(() => this.selectFeatured());
-    this.outsubFeaturedList.rows = new ProductDAO().getPopularInStock(0, 8);
+    this.outsubFeaturedList.rows = new ProductDAO().getPopularInStock(0, 10);
   }
 
   private async search(): Promise<void> {
-    if (this.inKeyword.value.trim() === "") throw new Error("Nhập từ khóa cần tìm.");
+    if (this.inKeyword.value.trim() === "") throw new Error("Bạn gõ tên sản phẩm cần tìm nhé.");
     const page = new SearchResultView(this.inKeyword.value.trim());
     await page.search();                                     // SearchResultView calls AI-2
     navigator.goTo(page);

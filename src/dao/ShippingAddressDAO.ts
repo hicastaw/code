@@ -10,12 +10,12 @@ export class ShippingAddressDAO extends DAO {
   }
 
   getAddresses(customerId: number): ShippingAddress[] {
-    return this.con.prepare("SELECT * FROM tblShippingAddress WHERE tblCustomerid = ? ORDER BY isDefault DESC, id")
+    return this.getCon().prepare("SELECT * FROM tblShippingAddress WHERE tblCustomerid = ? ORDER BY isDefault DESC, id")
       .all(customerId).map((r) => toShippingAddress(r));
   }
 
   addAddress(customerId: number, a: ShippingAddress): number {
-    const { lastInsertRowid } = this.con.prepare(
+    const { lastInsertRowid } = this.getCon().prepare(
       "INSERT INTO tblShippingAddress (recipientName, phone, address, isDefault, tblCustomerid) VALUES (?, ?, ?, ?, ?)",
     ).run(a.getRecipientName(), a.getPhone(), a.getAddress(), a.getIsDefault() ? 1 : 0, customerId);
     return Number(lastInsertRowid);

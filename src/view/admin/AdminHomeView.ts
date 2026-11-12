@@ -3,7 +3,9 @@ import { Button, navigator } from "../common/controls.ts";
 import { StaffListView } from "./StaffListView.ts";
 
 export class AdminHomeView {
-  readonly subManageStaff = new Button();
+  private readonly subManageStaff = new Button();
+
+  getSubManageStaff(): Button { return this.subManageStaff; }
 
   constructor() {
     this.subManageStaff.onClick(() => this.manageStaff());
