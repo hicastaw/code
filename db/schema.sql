@@ -210,3 +210,23 @@ CREATE TABLE tblRecommendationModel (
     ndcgAt10        FLOAT        NOT NULL,
     status          VARCHAR(20)  NOT NULL CHECK (status IN ('candidate', 'active', 'retired'))
 );
+
+-- ---------------------------------------------------------------- indexes (physical design)
+-- SQLite does not index foreign keys by itself; these keep the joins and filters of the DAO classes fast
+-- when the tables hold real volumes (the web demo has about 111,000 orders).
+CREATE INDEX idx_variant_product        ON tblProductVariant (tblProductid);
+CREATE INDEX idx_image_product          ON tblProductImage (tblProductid);
+CREATE INDEX idx_embedding_product      ON tblProductEmbedding (tblProductid, modality);
+CREATE INDEX idx_embedding_model        ON tblProductEmbedding (modality, modelName);
+CREATE INDEX idx_product_category       ON tblProduct (tblCategoryid, status);
+CREATE INDEX idx_order_customer         ON tblOrder (tblCustomerid);
+CREATE INDEX idx_order_status_date      ON tblOrder (status, orderDate);
+CREATE INDEX idx_orderitem_order        ON tblOrderItem (tblOrderid);
+CREATE INDEX idx_orderitem_variant      ON tblOrderItem (tblProductVariantid);
+CREATE INDEX idx_history_order          ON tblOrderHistory (tblOrderid);
+CREATE INDEX idx_payment_order          ON tblPayment (tblOrderid);
+CREATE INDEX idx_cartitem_cart          ON tblCartItem (tblCartid);
+CREATE INDEX idx_address_customer       ON tblShippingAddress (tblCustomerid);
+CREATE INDEX idx_event_product          ON tblInteractionEvent (tblProductid);
+CREATE INDEX idx_event_customer_date    ON tblInteractionEvent (tblCustomerid, createdAt);
+CREATE INDEX idx_stockrecord_variant    ON tblStockRecord (tblProductVariantid);
