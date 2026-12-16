@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+python-multipart
+pydantic
+httpx
+Pillow
+numpy
+scikit-learn
+torch
+torchvision
+pytest
