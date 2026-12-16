@@ -6,7 +6,10 @@ Warehouse staff: orders to prepare (confirmed) and parcels to hand over (packed)
 from __future__ import annotations
 from fastapi import APIRouter, Depends
 from backend.controller.deps import current_user, get_con
-from backend.dao.OrderDAO import OrderDAO
+from backend.service.FulfilmentService import FulfilmentService
+from backend.service.OrderProcessingService import OrderProcessingService
+from backend.service.OrderService import OrderService
+from backend.util.Database import Database
 from backend.util.Schemas import Schemas
 
 STATUS_VI = {"pending_payment": "chờ thanh toán", "pending_confirmation": "chờ xác nhận", "confirmed": "đã được xác nhận",
@@ -16,8 +19,9 @@ LIMIT = 20
 
 class NotificationController(object):
     def __init__(self, con=None):
-        self._orders = OrderDAO(con)
-        self._con = con
+        self._orderService = OrderService(con)
+        self._processing = OrderProcessingService(con)
+        self._fulfilment = FulfilmentService(con)
 
     def getNotifications(self, aUser) -> list:
         role = Schemas.user(aUser)["role"]
@@ -25,21 +29,23 @@ class NotificationController(object):
             return self._customer(aUser._id)
         if role == "sales_staff":
             return [self._queued(o, "Đơn mới chờ xác nhận", "/staff/sales") for o in
-                    self._orders.searchOrders(["pending_confirmation"], aSalesView=True)[:LIMIT]]
+                    self._processing.getOrders("pending_confirmation")[:LIMIT]]
         if role == "warehouse_staff":
-            res = [self._queued(o, "Đơn cần chuẩn bị hàng", "/staff/warehouse") for o in self._orders.searchOrders(["confirmed"])]
-            res += [self._queued(o, "Kiện hàng chờ bàn giao GHN", "/staff/warehouse") for o in self._orders.searchOrders(["packed"])]
+            res = [self._queued(o, "Đơn cần chuẩn bị hàng", "/staff/warehouse") for o in self._fulfilment.getOrders("to_prepare")]
+            res += [self._queued(o, "Kiện hàng chờ bàn giao GHN", "/staff/warehouse") for o in self._fulfilment.getOrders("packed")]
             return sorted(res, key=lambda n: n["at"], reverse=True)[:LIMIT]
         return []
 
     def _customer(self, aCustomerId: int) -> list:
-        rows = self._con.execute(
-            'SELECT h.ID, h.ToStatus, h.Note, h.ChangedAt, o.ID OrderID, o.OrderCode FROM OrderHistory h '
-            'JOIN "Order" o ON o.ID = h.OrderID WHERE o.CustomerUserID = ? ORDER BY h.ChangedAt DESC, h.ID DESC LIMIT ?',
-            (aCustomerId, LIMIT)).fetchall()
-        return [{"id": "h%d" % r["ID"], "title": "Đơn %s %s" % (r["OrderCode"], STATUS_VI.get(r["ToStatus"], r["ToStatus"])),
-                 "body": r["Note"] or "", "status": r["ToStatus"], "at": str(r["ChangedAt"]), "link": "/orders/%d" % r["OrderID"]}
-                for r in rows]
+        rows = self._orderService.getCustomerHistory(aCustomerId, LIMIT)
+        return [{
+            "id": "h%d" % r["ID"],
+            "title": "Đơn %s %s" % (r["OrderCode"], STATUS_VI.get(r["ToStatus"], r["ToStatus"])),
+            "body": r["Note"] or "",
+            "status": r["ToStatus"],
+            "at": Database.formatDate(Database.parseDate(r["ChangedAt"])) or str(r["ChangedAt"]).replace(" ", "T"),
+            "link": "/orders/%d" % r["OrderID"],
+        } for r in rows]
 
     @staticmethod
     def _queued(o, aTitle: str, aLink: str) -> dict:

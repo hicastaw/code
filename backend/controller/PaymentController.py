@@ -5,7 +5,6 @@ import html
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 from backend.model import Order
-from backend.dao.PaymentDAO import PaymentDAO
 from backend.integration.PaymentGatewayClient import PaymentGatewayClient, RETURN_PATH
 from backend.service.OrderService import OrderService, fmtVnd
 from backend.controller.deps import get_con, require
@@ -16,14 +15,15 @@ from backend.util.Schemas import NovaError, Schemas
 class PaymentController(object):
     def __init__(self, con=None):
         self._service = OrderService(con)
-        self._payments = PaymentDAO(con)
 
     def paymentResult(self, aParams : dict) -> Order:
         return self._service.handlePaymentResult(aParams)
 
-    def lookupOrderId(self, aTxnRef : str):
-        p = self._payments.getByTransactionId(aTxnRef or "")
-        return p._orderId if p else None
+    def getPaymentResult(self, aCustomerId : int, aOrderId : int) -> Order:
+        return self._service.getOrder(aCustomerId, aOrderId)
+
+    def lookupOrderId(self, aTxnRef : str) -> int:
+        return self._service.lookupOrderId(aTxnRef)
 
 
 router = APIRouter(prefix="/payment", tags=["payment"])
@@ -71,7 +71,7 @@ def vnpay_sandbox(request: Request):
 
 @router.get("/result/{order_id}")
 def result(order_id: int, user=Depends(require("customer")), con=Depends(get_con)):
-    order = OrderService(con).getOrder(user._id, order_id)
+    order = PaymentController(con).getPaymentResult(user._id, order_id)
     pays = [p for p in order._payments if p._type == "payment"]
     pay = pays[-1] if pays else None
     # COD: payment stays "pending" by design (cash on delivery), so a placed COD order is a success.

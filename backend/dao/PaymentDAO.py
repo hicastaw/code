@@ -40,5 +40,8 @@ class PaymentDAO(DAO.DAO):
     def markSuccessById(self, aPaymentId : int, aTransactionId : str) -> None:
         self._exec("UPDATE Payment SET Status = 'success', TransactionId = ? WHERE ID = ?", (aTransactionId, aPaymentId))
 
+    def markFailedById(self, aPaymentId : int) -> None:
+        self._exec("UPDATE Payment SET Status = 'failed' WHERE ID = ?", (aPaymentId,))
+
     def countByOrder(self, aOrderId : int) -> int:
         return self._one("SELECT COUNT(*) c FROM Payment WHERE OrderID = ?", (aOrderId,))["c"]

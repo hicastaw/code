@@ -97,6 +97,14 @@ class OrderDAO(DAO.DAO):
         rows = self._all('SELECT * FROM "Order" WHERE CustomerUserID = ? ORDER BY ID DESC', (aCustomerId,))
         return self._fill([self._toOrder(r) for r in rows], light=True)
 
+    def getCustomerHistory(self, aCustomerId : int, aLimit : int = 20) -> list:
+        rows = self._all(
+            'SELECT h.ID, h.OrderID, o.OrderCode, h.ToStatus, h.Note, h.ChangedAt '
+            'FROM OrderHistory h JOIN "Order" o ON o.ID = h.OrderID '
+            'WHERE o.CustomerUserID = ? ORDER BY h.ChangedAt DESC, h.ID DESC LIMIT ?',
+            (aCustomerId, aLimit))
+        return [dict(r) for r in rows]
+
     def searchOrders(self, aStatuses : list = None, aKeyword : str = None, aSalesView : bool = False) -> List[Order.Order]:
         sql = ('SELECT o.* FROM "Order" o JOIN "User" u ON u.ID = o.CustomerUserID WHERE 1=1')
         params = []

@@ -174,6 +174,13 @@ class OrderService(object):
             raise NovaError("ORDER_NOT_FOUND", "Không tìm thấy đơn hàng.", 404)
         return o
 
+    def lookupOrderId(self, aTxnRef : str) -> int:
+        p = self._payments.getByTransactionId(aTxnRef or "")
+        return p._orderId if p else None
+
+    def getCustomerHistory(self, aCustomerId : int, aLimit : int = 20) -> list:
+        return self._orders.getCustomerHistory(aCustomerId, aLimit)
+
     # --- cancellation ----------------------------------------------------------------
     def cancelByCustomer(self, aCustomerId : int, aOrderId : int, aReason : str) -> Order:
         o = self.getOrder(aCustomerId, aOrderId)
@@ -191,8 +198,10 @@ class OrderService(object):
                 self._products.updateStock(p)
             for pay in aOrder._payments:
                 if pay._type == "payment" and pay._status == "pending":
-                    self._payments.updatePaymentResult(pay._transactionId, "failed") if pay._transactionId else \
-                        self._con.execute("UPDATE Payment SET Status = 'failed' WHERE ID = ?", (pay._id,))
+                    if pay._transactionId is not None:
+                        self._payments.updatePaymentResult(pay._transactionId, "failed")
+                    else:
+                        self._payments.markFailedById(pay._id)
             paid = [p for p in aOrder._payments if p._type == "payment" and p._status == "success"]
             if paid:
                 ref = Payment.Payment()
