@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link as RouterLink, useNavigate } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
@@ -27,8 +28,9 @@ function Qty({ item }: { item: CartItem }) {
 
 // CartView: outItemList, outSubtotal, subCheckout
 export default function Cart() {
-  const { cart, loading, remove, busy } = useCart();
+  const { cart, loading, refresh, remove, busy } = useCart();
   const navigate = useNavigate();
+  useEffect(() => { void refresh(); }, [refresh]);
   const empty = !loading && (!cart || cart.items.length === 0);
   return (
     <Container sx={{ py: { xs: 2.5, md: 4 } }}>
