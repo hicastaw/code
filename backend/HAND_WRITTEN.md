@@ -1,16 +1,14 @@
 # HAND_WRITTEN.md - additions beyond the Visual Paradigm skeleton
 
-`backend/` started as a copy of `vp_generated/python/backend/` (and is checked against `vp/generated_layers/backend/`). All generated class names, 223 design method names, `_attr` fields and `from backend.x import Module` imports are kept. Method bodies are implemented by hand.
+`backend/` started as a copy of `vp_generated/python/backend/` (and is checked against `vp/generated_layers/backend/`). All generated class names, 223 design method names, `from backend.x import Module` imports, and scalar/forward `_attr` fields are kept (except the 10 unused reverse-association fields noted below). Method bodies are implemented by hand.
 Style: classes are referenced through their module, as generated (`Cart.Cart()`, `DAO.DAO`).
 
 ## Alignment with the regenerated skeleton
-`backend/model/*` was diffed against the regenerated `vp_generated/python/backend` (Brand removed; Customer, Staff, Cart,
-CartItem, Category updated): every generated attribute, method and import line is present unchanged in `backend/model`.
+`backend/model/*` was diffed against the regenerated `vp/generated_layers/backend/model`: every generated class, method, import line, and scalar/forward attribute matches.
 Intentional differences from the generated skeleton:
 - Method bodies (the skeleton has `pass`).
-- `Product` carries the three derived attributes of the design (`/ratingAverage`, `/ratingCount`, `/soldCount`; Derived,
-  ORM Persistable = No) as the fields `_ratingAverage`, `_ratingCount` (aggregates of the Review rows) and `_soldCount`
-  (sum of OrderItem quantities), filled by `ProductDAO`; they have no column.
+- 10 unused reverse-association fields emitted in `vp/generated_layers/backend/model` are omitted in the working `backend/model/` (9 reverse lists: `Category._products`, `Customer._orders`, `Product._cartItems`, `Product._embeddings`, `Product._orderItems`, `Product._stockRecords`, `Staff._histories`, `Staff._stockRecords`, `Voucher._orders`, plus the single reverse reference `OrderItem._review`).
+- `Product` retains its three VP-generated derived attributes (`/ratingAverage`, `/ratingCount`, `/soldCount`; Derived, ORM Persistable = No) as `_ratingAverage`, `_ratingCount` (aggregates of the Review rows) and `_soldCount` (sum of OrderItem quantities), populated by `ProductDAO`; they have no database column.
 - The identifier field is `_id` (design attribute `id`; renamed from the generated `_ID` on 18/11).
 - Subclass constructors call `super().__init__()`; `DAO.__init__(con)` takes the connection; controllers/services/DAOs take an optional `con` connection in their constructors; `OrderController.addAddress` has an optional trailing `aIsDefault` (and `OrderDAO.getCustomerHistory` / `OrderService.getCustomerHistory` have optional `aLimit = 20`).
 - 36 utility and helper operations that the VP Instant Generator emits as instance methods (`def m(self, a...)` in `vp/templates/python3/PythonOperation.vm`) are implemented as `@staticmethod` without `self`: `Config` (18 getters), `Schemas` (12 serialisers, also dropping the `a` parameter prefix), `Database` (4 helpers, dropping `a`), `EmbeddingEncoder.toArray` (1), and `PaymentGatewayClient.queryString` (1). All non-static controller, service, DAO, model, AI, and integration business methods preserve the exact VP parameter lists.
@@ -42,8 +40,7 @@ Intentional differences from the generated skeleton:
 - **integration**: PaymentGatewayClient `isLocal sign queryString buildReturnParams`; ShippingProviderClient `createShipment
   simulateDeliveryCallback getStatus`; LLMClient `isConfigured complete`.
 - **controller**: each module has a FastAPI `router` plus the generated controller class (constructed with a connection).
-  Extra non-design methods are limited to the REST wiring, `PaymentController` (`getPaymentResult`, `lookupOrderId`), and `NotificationController` (`getNotifications`). `controller/deps.py` holds the per-request connection,
-  bearer-token auth and role dependency. `app.py` mounts everything under `/api`.
+  Extra non-design code in `backend/controller/` is limited to the FastAPI `router` handlers and `deps.py` (`PaymentController.getPaymentResult`, `PaymentController.lookupOrderId`, and `NotificationController.getNotifications` are part of the regenerated VP skeleton in `vp/generated_layers/backend/controller/`). `controller/deps.py` holds the per-request connection, bearer-token auth and role dependency. `app.py` mounts everything under `/api`.
 - **Other**: `tools/build_db.py`, `tools/build_embeddings.py`, `tools/gen_seed.py`, `tests/`.
 
 ## Behavioural decisions
