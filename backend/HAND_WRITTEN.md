@@ -1,7 +1,6 @@
 # HAND_WRITTEN.md - additions beyond the Visual Paradigm skeleton
 
-`backend/` started as a copy of `vp_generated/python/backend/` (never edited). All generated class names, method names,
-parameters, `_attr` fields and `from backend.x import Module` imports are kept. Method bodies are implemented by hand.
+`backend/` started as a copy of `vp_generated/python/backend/` (and is checked against `vp/generated_layers/backend/`). All generated class names, 223 design method names, `_attr` fields and `from backend.x import Module` imports are kept. Method bodies are implemented by hand.
 Style: classes are referenced through their module, as generated (`Cart.Cart()`, `DAO.DAO`).
 
 ## Alignment with the regenerated skeleton
@@ -13,8 +12,8 @@ Intentional differences from the generated skeleton:
   ORM Persistable = No) as the fields `_ratingAverage`, `_ratingCount` (aggregates of the Review rows) and `_soldCount`
   (sum of OrderItem quantities), filled by `ProductDAO`; they have no column.
 - The identifier field is `_id` (design attribute `id`; renamed from the generated `_ID` on 18/11).
-- Subclass constructors call `super().__init__()`; `DAO.__init__(con)` takes the connection; controllers/services/DAOs take a
-  connection in their constructors; `OrderController.addAddress` has an optional trailing `aIsDefault`.
+- Subclass constructors call `super().__init__()`; `DAO.__init__(con)` takes the connection; controllers/services/DAOs take an optional `con` connection in their constructors; `OrderController.addAddress` has an optional trailing `aIsDefault` (and `OrderDAO.getCustomerHistory` / `OrderService.getCustomerHistory` have optional `aLimit = 20`).
+- 36 utility and helper operations that the VP Instant Generator emits as instance methods (`def m(self, a...)` in `vp/templates/python3/PythonOperation.vm`) are implemented as `@staticmethod` without `self`: `Config` (18 getters), `Schemas` (12 serialisers, also dropping the `a` parameter prefix), `Database` (4 helpers, dropping `a`), `EmbeddingEncoder.toArray` (1), and `PaymentGatewayClient.queryString` (1). All non-static controller, service, DAO, model, AI, and integration business methods preserve the exact VP parameter lists.
 - Extra helper modules (`util/Security.py`, `util/Text.py`, `controller/deps.py`, `app.py`) and the extra methods listed below.
 
 ## Added to generated classes
@@ -28,14 +27,14 @@ Intentional differences from the generated skeleton:
   session tokens, in-memory revocation), `util/Text.py` (Vietnamese diacritic-insensitive normalisation).
 - **dao**: `DAO.__init__(con)`, `begin()`, `_all/_one/_exec`. Extra methods: UserDAO `getUser getStaffList addStaff updateStaff
   createCustomer checkDuplicate`; ShippingAddressDAO `getAddress deleteByCustomer`; VoucherDAO `decreaseUsedCount getVoucher`;
-  PaymentDAO `getByOrder getByTransactionId countByOrder`; ShipmentDAO `createShipment updateShipment getByOrder`;
+  PaymentDAO `getByOrder getByTransactionId markSuccessById markFailedById countByOrder`; ShipmentDAO `createShipment updateShipment getByOrder`;
   StockRecordDAO `createRecord getByProduct`; ReviewDAO `getReviews createReview`; ProductEmbeddingDAO `createEmbedding
   deleteByProduct getVectors count`; ProductDAO `getAll getProductsByIds getBySku getCategories getPopularInStock
   getOrCreateCategory createProduct`; CartDAO `addItem getItemRef`; OrderDAO `getOrder getByCode
-  getOrdersByCustomer searchOrders`. Composition deletes (no ON DELETE CASCADE in the DDL) live in DAO code
+  getOrdersByCustomer getCustomerHistory searchOrders`. Composition deletes (no ON DELETE CASCADE in the DDL) live in DAO code
   (`deleteByCustomer`, `deleteByProduct`, `clearCart`).
 - **service** (all take a connection): AuthService `getUser`; CartService `addItem ownsItem`; OrderService `paymentUrlFor
-  retryPayment getOrders getOrder cancelByCustomer cancelOrder`; OrderProcessingService `getOrders getOrder confirmOrder
+  retryPayment getOrders getOrder lookupOrderId getCustomerHistory cancelByCustomer cancelOrder`; OrderProcessingService `getOrders getOrder confirmOrder
   cancelOrder`; FulfilmentService `getOrders packOrder handOver markDelivered getStock adjustStock`; StaffService `getStaffList addStaff
   updateStaff lockStaff unlockStaff`.
 - **ai**: SearchService `searchByKeyword searchByText searchByImage indexProduct filterProducts getHome`; EmbeddingEncoder
@@ -43,7 +42,7 @@ Intentional differences from the generated skeleton:
 - **integration**: PaymentGatewayClient `isLocal sign queryString buildReturnParams`; ShippingProviderClient `createShipment
   simulateDeliveryCallback getStatus`; LLMClient `isConfigured complete`.
 - **controller**: each module has a FastAPI `router` plus the generated controller class (constructed with a connection).
-  Extra non-design methods are limited to the REST wiring. `controller/deps.py` holds the per-request connection,
+  Extra non-design methods are limited to the REST wiring, `PaymentController` (`getPaymentResult`, `lookupOrderId`), and `NotificationController` (`getNotifications`). `controller/deps.py` holds the per-request connection,
   bearer-token auth and role dependency. `app.py` mounts everything under `/api`.
 - **Other**: `tools/build_db.py`, `tools/build_embeddings.py`, `tools/gen_seed.py`, `tests/`.
 
@@ -65,7 +64,7 @@ Intentional differences from the generated skeleton:
 - Env: `NOVA_DB, NOVA_SECRET, NOVA_VNPAY_TMN_CODE, NOVA_VNPAY_HASH_SECRET, NOVA_VNPAY_URL, NOVA_PUBLIC_URL, NOVA_FRONTEND_URL`.
 
 ## Added 17/11 (to carry back into the design model)
-- `controller/NotificationController.py` (new, GET /api/notifications): notifications derived from OrderHistory (customer) and order queues (sales: pending_confirmation; warehouse: confirmed, packed). No new table; read state is kept in the browser.
+- `controller/NotificationController.py` (new, GET /api/notifications): notifications derived from OrderHistory (customer) and order queues (sales: pending_confirmation; warehouse: confirmed, packed) by delegating to `OrderService`, `OrderProcessingService`, and `FulfilmentService`. No new table; read state is kept in the browser.
 - `dao/ProductDAO.getCategories`: adds `image` (photo of the most reviewed product of the category). Category entity unchanged.
 - `util/Config.py`: reads `code/.env`; `NOVA_LLM_BASE_URL`, `NOVA_LLM_TIMEOUT`. `integration/LLMClient.py`: OpenAI-compatible endpoint (FPT AI Marketplace), logs failures, strips <think>/Markdown.
 - `ai/ChatbotService.reply`: the LLM writes every answer when a key is set (product facts from the DB as context); template answer is the fallback.
