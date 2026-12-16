@@ -9,6 +9,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS ux_product_sku ON Product(Sku);
 CREATE UNIQUE INDEX IF NOT EXISTS ux_voucher_code ON Voucher(Code);
 CREATE UNIQUE INDEX IF NOT EXISTS ux_order_code ON "Order"(OrderCode);
 CREATE UNIQUE INDEX IF NOT EXISTS ux_review_orderitem ON Review(OrderItemID);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_shipment_order ON Shipment(OrderID);
 CREATE INDEX IF NOT EXISTS ix_orderitem_order ON OrderItem(OrderID);
 CREATE INDEX IF NOT EXISTS ix_embedding_product ON ProductEmbedding(ProductID, Modality);
 
@@ -29,6 +30,10 @@ CREATE TRIGGER IF NOT EXISTS ck_shipment_i BEFORE INSERT ON Shipment WHEN NEW.St
 CREATE TRIGGER IF NOT EXISTS ck_shipment_u BEFORE UPDATE ON Shipment WHEN NEW.Status NOT IN ('created','handed_over','delivered','failed') BEGIN SELECT RAISE(ABORT,'Shipment.Status'); END;
 CREATE TRIGGER IF NOT EXISTS ck_stockrecord_i BEFORE INSERT ON StockRecord WHEN NEW.Type NOT IN ('receipt','issue','adjustment') BEGIN SELECT RAISE(ABORT,'StockRecord.Type'); END;
 CREATE TRIGGER IF NOT EXISTS ck_embedding_i BEFORE INSERT ON ProductEmbedding WHEN NEW.Modality NOT IN ('text','image') BEGIN SELECT RAISE(ABORT,'ProductEmbedding.Modality'); END;
+CREATE TRIGGER IF NOT EXISTS ck_customer_gender_i BEFORE INSERT ON Customer WHEN NEW.Gender IS NOT NULL AND NEW.Gender NOT IN ('male','female','unisex') BEGIN SELECT RAISE(ABORT,'Customer.Gender'); END;
+CREATE TRIGGER IF NOT EXISTS ck_customer_gender_u BEFORE UPDATE ON Customer WHEN NEW.Gender IS NOT NULL AND NEW.Gender NOT IN ('male','female','unisex') BEGIN SELECT RAISE(ABORT,'Customer.Gender'); END;
+CREATE TRIGGER IF NOT EXISTS ck_category_shelf_i BEFORE INSERT ON Category WHEN NEW.Shelf NOT IN ('book','electronics','clothes') BEGIN SELECT RAISE(ABORT,'Category.Shelf'); END;
+CREATE TRIGGER IF NOT EXISTS ck_category_shelf_u BEFORE UPDATE ON Category WHEN NEW.Shelf NOT IN ('book','electronics','clothes') BEGIN SELECT RAISE(ABORT,'Category.Shelf'); END;
 CREATE TRIGGER IF NOT EXISTS ck_clothes_gender_i BEFORE INSERT ON Clothes WHEN NEW.Gender IS NOT NULL AND NEW.Gender NOT IN ('male','female','unisex') BEGIN SELECT RAISE(ABORT,'Clothes.Gender'); END;
 CREATE TRIGGER IF NOT EXISTS ck_review_rating_i BEFORE INSERT ON Review WHEN NEW.Rating NOT BETWEEN 1 AND 5 BEGIN SELECT RAISE(ABORT,'Review.Rating'); END;
 CREATE TRIGGER IF NOT EXISTS ck_review_rating_u BEFORE UPDATE ON Review WHEN NEW.Rating NOT BETWEEN 1 AND 5 BEGIN SELECT RAISE(ABORT,'Review.Rating'); END;
