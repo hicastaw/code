@@ -1,105 +1,86 @@
 # Nova — Hệ thống thương mại điện tử tích hợp AI
 
-Mã nguồn của tiểu luận môn Phân tích và thiết kế hệ thống thương mại điện tử (PTTKHTTM).
-Nova là cửa hàng bán lẻ thiết bị điện tử trực tuyến, có hai thành phần AI:
+Mã nguồn của tiểu luận môn Phân tích và thiết kế hệ thống thông tin thương mại điện tử (PTTKHTTM).
 
-- **AI-1 Recommendation:** gợi ý sản phẩm tương tự, còn hàng, theo lịch sử tương tác của khách; mô hình lọc cộng tác theo sản phẩm,
-  huấn luyện trên lượt mua thật (xem "Dữ liệu thật và AI-1").
-- **AI-2 Multimodal Search:** tìm sản phẩm bằng từ khóa, bằng hình ảnh (MobileNet v2) và bằng giọng nói (Web Speech API).
+Nova là cửa hàng trực tuyến bán ba nhóm sản phẩm: **Sách (Books)**, **Điện tử (Electronics)** và **Thời trang (Clothes)**.
+Danh mục mẫu gồm **198 sản phẩm tiếng Việt** (60 sách, 78 điện tử, 60 quần áo) kèm ảnh và khoảng 290 đánh giá lấy từ **Tiki.vn** phục vụ mục đích học thuật.
 
-Các lớp trong `src/` được sinh từ thiết kế ở Chương 4: biểu đồ lớp thiết kế, biểu đồ lớp của 5 module, biểu đồ gói.
-Tên lớp, thuộc tính và phương thức giống hệt trong các biểu đồ.
-
-## Chạy thử
-
-Cần **Node.js 22.13 trở lên**; khuyên dùng Node 24.
-
-```bash
-npm install
-npm run web          # build giao diện React rồi chạy server; lần đầu tạo data/nova-web.db (khoảng 2 phút)
-```
-
-Mở <http://localhost:3000>. Trên trang đăng nhập có sẵn các tài khoản thử, bấm vào để điền:
-
-| Vai trò | Tài khoản | Mật khẩu |
-|---|---|---|
-| Khách hàng | `an.nv` | `an` |
-| Sales Staff | `dung.pt` | `dung` |
-| Warehouse Staff | `binh.tt` | `binh` |
-| Administrator | `admin` | `admin` |
-
-Các lệnh khác:
-
-| Lệnh | Việc làm |
-|---|---|
-| `npm run check` | Kiểm tra kiểu toàn bộ mã bằng TypeScript (strict) |
-| `npm test` | Chạy luồng Place Order, AI-2 và chữ ký VNPay trên bản sao của `db/nova.db` |
-| `npm run setup` | Tạo lại `data/nova-web.db` từ đầu, xóa mọi đơn hàng tạo khi chạy thử |
-| `npm run server` + `npm run ui:dev` | Chạy khi sửa giao diện: Vite tự nạp lại tại <http://localhost:5173> |
-
-## Các module
-
-| Module | Vai trò | Luồng chính |
-|---|---|---|
-| Search Products | Khách hàng | Tìm theo từ khóa, ảnh, giọng nói → lọc, sắp xếp → chi tiết sản phẩm, sản phẩm tương tự → thêm vào giỏ |
-| Place Order | Khách hàng | Giỏ hàng → địa chỉ, mã giảm giá → thanh toán COD hoặc VNPay → kết quả |
-| Process Order | Sales Staff | Đơn chờ xác nhận → xác nhận hoặc hủy (trả hàng về kho, hoàn tiền VNPay) |
-| Fulfil Order | Warehouse Staff | Lấy hàng, đóng gói, cân → bàn giao GHN, lấy mã vận đơn |
-| Manage Staff Accounts | Administrator | Tìm, lọc theo vai trò, thêm, sửa, khóa và mở khóa tài khoản nhân viên |
-
-## Cấu trúc thư mục
-
-```
-src/
-  model/        22 lớp thực thể (private + get/set)
-  dao/          lớp trừu tượng DAO (giữ kết nối) và 17 lớp DAO, mapper.ts
-  service/
-    ai/         MultimodalSearchService, RecommendationService, ImageEncoder (MobileNet v2)
-    integration/PaymentGatewayClient (VNPay), ShippingProviderClient (GHN)
-  view/
-    customer/ staff/ admin/ common/   23 lớp giao diện; common/controls.ts là các điều khiển
-ui/             giao diện React: mỗi lớp View một component cùng tên, chỉ dùng thành phần MUI (Material UI)
-web/            server: giữ đối tượng View đang mở, trả trạng thái dạng JSON, trang mô phỏng VNPay
-db/             schema.sql, seed.sql, nova.db (dữ liệu mẫu Chương 4), amazon-*.json (dữ liệu thật và mô hình AI-1)
-public/products/amz  ảnh của 300 sản phẩm thật (Amazon Reviews 2023)
-tools/amazon/   script lấy dữ liệu thật và huấn luyện AI-1 (Python)
-test/           kiểm thử luồng chính
-```
-
-Giao diện (`ui/`) và server (`web/`) không chứa nghiệp vụ. Server gửi cho React trạng thái của lớp View đang mở
-(giá trị các điều khiển `Input`, `Select`, `Label`, `Table`...); khi người dùng bấm nút, server chép giá trị vào
-các điều khiển rồi gọi hàm xử lý của chính lớp View đó. Mọi xử lý nằm trong `src/`. Nút "Ánh xạ thiết kế" ở góc
-dưới hiện tên thuộc tính của lớp View cạnh từng thành phần.
-
-## Dữ liệu thật và AI-1
-
-`npm run setup` tạo `data/nova-web.db` từ `db/nova.db` (nhân viên, tài khoản thử, mã giảm giá) cộng dữ liệu thật của bộ
-**Amazon Reviews 2023** (McAuley Lab, UC San Diego): 300 sản phẩm thuộc 10 danh mục, 49.232 khách hàng và 111.072 lượt mua
-có chấm sao. Bốn sản phẩm mẫu của `nova.db` bị ẩn. Cách lấy dữ liệu, phần nào là thật và phần nào không có trong bộ dữ liệu
-(tồn kho ban đầu, tỷ giá, thông tin giao hàng của đơn cũ): xem `tools/amazon/README.md`.
-
-AI-1 (`tools/amazon/train_recommender.py`) dùng lọc cộng tác theo sản phẩm: hai sản phẩm giống nhau khi nhiều khách cùng
-mua cả hai (cosine). Vector của mỗi sản phẩm lưu trong `tblProductEmbedding` với `modality = 'behavior'`; trọng số lượt mua
-học trên giai đoạn valid; kết quả đo trên giai đoạn gần nhất (5.013 khách):
-
-| | Precision@10 | Recall@10 | NDCG@10 |
-|---|---|---|---|
-| Sản phẩm phổ biến (baseline) | 0,0156 | 0,146 | 0,0708 |
-| AI-1 | **0,0209** | **0,193** | **0,0898** |
-
-Mô hình thắng baseline nên được lưu với trạng thái `active` trong `tblRecommendationModel`.
-
-## Dịch vụ bên ngoài
-
-Không cần cấu hình gì vẫn chạy được đủ các luồng:
-
-- **VNPay:** khi chưa có mã merchant, trang `/vnpay-sandbox` đóng vai VNPay và ký kết quả bằng HMAC-SHA512 như VNPay thật.
-- **GHN:** khi chưa có token, mã vận đơn được tạo ở chế độ sandbox.
-- **Tìm bằng câu:** khi chưa có máy chủ nhúng văn bản, hệ thống tìm theo từ khóa.
-
-Muốn dùng tài khoản thật thì chép `.env.example` thành `.env` rồi điền khóa.
+Chỉ hỗ trợ giao diện trên **máy tính (desktop web, 1280--1600 px)**.
 
 ## Công nghệ
 
-TypeScript chạy trực tiếp trên Node.js, SQLite qua `node:sqlite`, giao diện React 19 + Vite + MUI (Material UI, Emotion),
-TensorFlow.js với MobileNet v2 và `sharp` để trích đặc trưng ảnh.
+- **Backend:** Python 3, FastAPI, SQLite. Lược đồ CSDL do Visual Paradigm sinh ra (`db/nova.ddl`), bổ sung ràng buộc viết tay (`db/constraints_manual.sql`). Cấu trúc 7 gói lớp theo thiết kế ở Chương 4 (`backend/`).
+- **Frontend:** React 19 + Vite + MUI (Material UI), viết bằng TypeScript (`frontend/`).
+- **AI:**
+  - **AI Search:** tìm kiếm từ khóa và TF-IDF (text), tìm kiếm bằng ảnh với MobileNetV2 1280 chiều hoặc fallback biểu đồ màu RGB 256 chiều (`colorhist-v1`), và tìm kiếm giọng nói phía trình duyệt (Web Speech API `vi-VN`).
+  - **Chatbot:** trích xuất ngữ cảnh quy tắc kết hợp xếp hạng TF-IDF/đánh giá và sinh câu trả lời tiếng Việt qua LLM tương thích OpenAI (FPT AI Marketplace) dưới dạng luồng NDJSON (`POST /api/chat/stream`), tự động chuyển về câu trả lời mẫu khi thiếu khóa hoặc hết thời gian chờ.
+- **Thanh toán và vận chuyển:** mô phỏng VNPay (ký HMAC-SHA512) và GHN ở chế độ sandbox.
+
+## Cài đặt và chạy
+
+Chạy các lệnh dưới đây trong thư mục `code/`. Cần Python 3 và Node.js 22.13 trở lên.
+
+```bash
+pip install -r requirements.txt
+npm install
+npm run ui:build                  # build giao diện React vào frontend/dist
+uvicorn backend.app:app --port 8000
+```
+
+Mở <http://localhost:8000>. Backend phục vụ đồng thời REST API (`/api`), ảnh sản phẩm (`/images`) và giao diện đã build (`frontend/dist`). CSDL mẫu `db/nova.db` đã được dựng sẵn để chạy ngay.
+
+Khi phát triển giao diện: `npm run ui:dev` (Vite tại <http://localhost:5173>, tự chuyển `/api` và `/images` sang cổng 8000).
+
+Biến môi trường (`backend/util/Config.py` tự động nạp file `code/.env` nếu tồn tại; biến môi trường hệ thống vẫn được ưu tiên):
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `NOVA_DB` | `db/nova.db` | Đường dẫn file SQLite |
+| `NOVA_CATALOG` | `data/catalog/products.json` | File danh mục sản phẩm |
+| `NOVA_IMAGES_DIR` | `data/catalog/images` | Thư mục ảnh sản phẩm |
+| `NOVA_SECRET` | (giá trị dev) | Khóa ký token đăng nhập |
+| `NOVA_VNPAY_TMN_CODE`, `NOVA_VNPAY_HASH_SECRET`, `NOVA_VNPAY_URL` | sandbox | Thông số cổng thanh toán VNPay |
+| `NOVA_PUBLIC_URL`, `NOVA_FRONTEND_URL` | `http://localhost:8000` | Địa chỉ công khai, địa chỉ chuyển hướng |
+| `NOVA_LLM_API_KEY`, `NOVA_LLM_PROVIDER`, `NOVA_LLM_BASE_URL`, `NOVA_LLM_MODEL`, `NOVA_LLM_TIMEOUT` | (không đặt) | Cấu hình LLM cho chatbot |
+| `NOVA_EMBEDDING=histogram` | (không đặt) | Ép dùng biểu đồ màu thay cho MobileNetV2 |
+
+## Tài khoản thử
+
+| Vai trò | Tài khoản | Mật khẩu |
+|---|---|---|
+| Khách hàng | `an.nv` | `an123` |
+| Nhân viên bán hàng (Sales Staff) | `dung.pt` | `dung123` |
+| Nhân viên kho (Warehouse Staff) | `binh.tt` | `binh123` |
+| Quản trị viên (Administrator) | `admin` | `admin123` |
+
+## Kiểm thử kiểu TypeScript
+
+```bash
+npx tsc --noEmit -p frontend
+```
+
+## Cấu trúc thư mục
+
+```text
+backend/                 FastAPI backend (xem backend/HAND_WRITTEN.md)
+  app.py                 ứng dụng FastAPI: mount /api, /images, giao diện frontend/dist
+  controller/            10 FastAPI router + deps.py
+  service/               Auth, Cart, Order, OrderProcessing, Fulfilment, Staff
+  ai/                    SearchService, ChatbotService, EmbeddingEncoder
+  integration/           PaymentGatewayClient, ShippingProviderClient, LLMClient
+  dao/                   DAO (abstract) + 11 DAO nghiệp vụ
+  model/                 20 lớp thực thể (User, Customer, Staff, Product, Book, Electronics, Clothes, ...)
+  util/                  Config, Database, Schemas, Security, Text
+frontend/                Giao diện React 19 + MUI (TypeScript), Vite
+  views/                 25 màn hình *View.tsx khớp lớp biên thiết kế
+  api/                   ApiClient.ts và types.ts
+  lib/                   Thành phần dùng chung, state và theme
+  dist/                  Bản build giao diện (sinh bởi npm run ui:build)
+db/
+  nova.ddl               Lược đồ DDL sinh từ Visual Paradigm
+  constraints_manual.sql Ràng buộc bổ sung viết tay (CHECK, UNIQUE, INDEX)
+  seed.sql               Dữ liệu khởi tạo tài khoản, voucher, địa chỉ
+  nova.db                CSDL SQLite đã dựng sẵn để chạy demo
+data/
+  catalog/               products.json và images/ (198 sản phẩm Tiki.vn)
+```

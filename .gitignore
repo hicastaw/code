@@ -1,28 +1,33 @@
-# dependencies
+# dependencies (npm install)
 node_modules/
 
-# database built by `npm run setup` (rebuilt from db/ on the first `npm run web`)
-data/
-*.db-journal
-*.db-wal
-*.db-shm
+# database backups and runtime journal/wal files (db/nova.db is tracked for ready-to-run demo)
+db/*.bak
+db/*.provisional
+db/*.db-journal
+db/*.db-wal
+db/*.db-shm
 
-# secrets: copy .env.example to .env
+# raw Amazon downloads (large, not committed)
+data/amazon/
+
+# secrets: copy .env.example and set values locally
 .env
 .env.*
 !.env.example
 
-# logs and build output
-*.log
-npm-debug.log*
+# build output and caches
+frontend/dist/
 dist/
-ui/dist/
 coverage/
 *.tsbuildinfo
-
-# Python tools
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# logs
+*.log
+npm-debug.log*
 
 # editors and OS
 .vscode/
