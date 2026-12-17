@@ -16,7 +16,7 @@ class PaymentDAO(DAO.DAO):
         p._transactionId = r["TransactionId"]
         p._status = r["Status"]
         p._createdAt = Database.parseDate(r["CreatedAt"])
-        p._orderId = r["OrderID"]          # hand-written: FK value kept for lookups
+        p._orderId = r["OrderID"]          # FK value kept for lookups
         return p
 
     def createPayment(self, aP : Payment) -> int:
@@ -29,7 +29,7 @@ class PaymentDAO(DAO.DAO):
     def updatePaymentResult(self, aTransactionId : str, aStatus : str) -> None:
         self._exec("UPDATE Payment SET Status = ? WHERE TransactionId = ?", (aStatus, aTransactionId))
 
-    # --- hand-written ---------------------------------------------------------
+    # --- queries and status updates -------------------------------------------
     def getByOrder(self, aOrderId : int) -> List[Payment.Payment]:
         return [self._to(r) for r in self._all("SELECT * FROM Payment WHERE OrderID = ? ORDER BY ID", (aOrderId,))]
 

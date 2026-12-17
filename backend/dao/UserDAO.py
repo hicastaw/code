@@ -21,7 +21,7 @@ class UserDAO(DAO.DAO):
             return None
         return self._toUser(row)
 
-    # --- hand-written ---------------------------------------------------------
+    # --- queries and staff mutations ------------------------------------------
     def _toUser(self, row) -> User:
         if row["Role"] is not None:
             u = Staff.Staff()

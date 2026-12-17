@@ -8,7 +8,7 @@ from backend.util.Config import Config
 
 
 class Database(object):
-    """sqlite3 connection factory (hand-written)."""
+    """SQLite connection factory and date helpers."""
 
     def __init__(self, path: str = None):
         self._path = path or Config.dbPath()

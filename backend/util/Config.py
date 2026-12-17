@@ -27,7 +27,7 @@ _loadDotEnv(Path(__file__).resolve().parents[2] / ".env")
 
 
 class Config(object):
-    """Runtime configuration (hand-written). All values are read lazily from the environment so tests can override."""
+    """Runtime configuration. All values are read lazily from the environment so tests can override."""
     ROOT = Path(__file__).resolve().parents[2]          # code/
 
     @staticmethod

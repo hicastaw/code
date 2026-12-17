@@ -11,7 +11,7 @@ from backend.util.Database import Database
 
 
 class NovaError(Exception):
-    """Business error rendered as {"error": {code, message, details}} (hand-written)."""
+    """Business error rendered as {"error": {code, message, details}}."""
 
     def __init__(self, code: str, message: str, status: int = 400, details: dict = None):
         super().__init__(message)
@@ -95,7 +95,7 @@ def _iso(d):
 
 
 class Schemas(object):
-    """JSON serialisers: entity -> camelCase dict (hand-written)."""
+    """JSON serialisers: entity -> camelCase dict."""
 
     @staticmethod
     def productType(p) -> str:

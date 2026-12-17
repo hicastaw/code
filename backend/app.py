@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: UTF-8 -*-
-"""Nova FastAPI application (hand-written). Run from code/:  uvicorn backend.app:app --port 8000"""
+"""Nova FastAPI application. Run from code/:  uvicorn backend.app:app --port 8000"""
 from __future__ import annotations
 from pathlib import Path
 from fastapi import APIRouter, FastAPI, Request

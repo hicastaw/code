@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: UTF-8 -*-
-"""Notifications (hand-written, 17/11): derived from data that already exists, no table of their own.
+"""Notifications derived from existing order data (no separate table).
 Customer: status changes of their orders (OrderHistory). Sales staff: orders waiting for confirmation.
 Warehouse staff: orders to prepare (confirmed) and parcels to hand over (packed). Read/unread is kept by the browser."""
 from __future__ import annotations

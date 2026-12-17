@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: UTF-8 -*-
-"""Password hashing and signed session tokens (hand-written helper, stdlib only)."""
+"""Password hashing and signed session tokens (stdlib only)."""
 from __future__ import annotations
 import base64
 import hashlib

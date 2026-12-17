@@ -16,7 +16,7 @@ class DAO(ABC):
     def __init__(self, con: sqlite3.Connection = None):
         self._con : Connection = con
 
-    # --- hand-written helpers -------------------------------------------------
+    # --- transaction & query helpers ------------------------------------------
     def begin(self) -> None:
         """Start a write transaction up-front (serialises stock reservation)."""
         if not self._con.in_transaction:

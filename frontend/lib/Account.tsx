@@ -9,7 +9,7 @@ import { useAuth } from "./state";
 import { dateOnly, genderLabel, roleLabel } from "./format";
 import { tokens } from "./theme";
 
-// Customer profile (contract 17/11: dateOfBirth, gender, avatar). Read-only; editing is optional.
+// Customer profile (dateOfBirth, gender, avatar), read-only.
 export default function Account() {
   const { user } = useAuth();
   if (!user) return null;

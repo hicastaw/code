@@ -46,7 +46,7 @@ class PaymentGatewayClient(object):
             return False
         return hmac.compare_digest(self.sign(aParams).lower(), str(given).lower())
 
-    # --- hand-written helpers -------------------------------------------------
+    # --- signing and sandbox helpers ------------------------------------------
     def isLocal(self) -> bool:
         return not (Config.vnpayTmnCode() and Config.vnpayHashSecret())
 

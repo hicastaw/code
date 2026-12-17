@@ -48,7 +48,7 @@ export interface Notification { id: string; title: string; body: string; status:
 
 export interface User {
   id: number; username: string; fullName: string; role: Role;
-  // customer profile (assumed to ride on the user object; contract change 17/11)
+  // customer profile fields included on the user response
   email?: string; phone?: string; dateOfBirth?: string | null; gender?: string | null; avatar?: string | null;
 }
 export interface LoginResult { token: string; user: User }

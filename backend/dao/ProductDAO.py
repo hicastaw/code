@@ -35,7 +35,7 @@ class ProductDAO(DAO.DAO):
         self._exec("UPDATE Product SET StockQuantity = ?, ReservedQuantity = ? WHERE ID = ?",
             (aP._stockQuantity, aP._reservedQuantity, aP._id))
 
-    # --- hand-written ---------------------------------------------------------
+    # --- queries and hydration ------------------------------------------------
     def _toProduct(self, r) -> Product.Product:
         if r["IsBook"] is not None:
             p = Book.Book()

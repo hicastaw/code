@@ -1,4 +1,4 @@
-// Notification bell (17/11): GET /api/notifications every 30 s while signed in.
+// Notification bell: GET /api/notifications every 30 s while signed in.
 // Customer: status changes of their orders; sales: orders to confirm; warehouse: orders to prepare / hand over.
 // "Read" is a per-user timestamp kept in localStorage (a convenience only; the list itself comes from the server).
 import { useCallback, useEffect, useState } from "react";

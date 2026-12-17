@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: UTF-8 -*-
-"""FastAPI dependencies shared by the controllers (hand-written): DB connection per request, bearer-token auth, role checks."""
+"""FastAPI dependencies shared by the controllers: DB connection per request, bearer-token auth, role checks."""
 from __future__ import annotations
 from typing import Optional
 from fastapi import Depends, Header

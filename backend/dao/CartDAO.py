@@ -42,7 +42,7 @@ class CartDAO(DAO.DAO):
         self._exec("DELETE FROM CartItem WHERE CartID = ?", (aCartId,))
         self._exec("UPDATE Cart SET UpdatedAt = ? WHERE ID = ?", (Database.now(), aCartId))
 
-    # --- hand-written ---------------------------------------------------------
+    # --- item helpers and mutations -------------------------------------------
     def _touchByItem(self, aItemId : int) -> None:
         self._exec("UPDATE Cart SET UpdatedAt = ? WHERE ID = (SELECT CartID FROM CartItem WHERE ID = ?)", (Database.now(), aItemId))
 

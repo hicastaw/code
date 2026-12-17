@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: UTF-8 -*-
-"""Text helpers shared by DAO and AI packages (hand-written)."""
+"""Text helpers shared by DAO and AI packages."""
 from __future__ import annotations
 import re
 import unicodedata

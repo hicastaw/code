@@ -1,4 +1,4 @@
-// Shelf icons and category assets (17/11): every shelf has an icon, every category a cover photo
+// Shelf icons and category assets: every shelf has an icon, every category a cover photo
 // (photo of its best rated product, served by GET /api/products/categories).
 import { useEffect, useState } from "react";
 import { Link as RouterLink } from "react-router-dom";

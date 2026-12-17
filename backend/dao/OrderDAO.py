@@ -38,7 +38,7 @@ class OrderDAO(DAO.DAO):
             (aH._order._id, aH._changedBy._id if aH._changedBy is not None else None, aH._fromStatus, aH._toStatus, aH._note,
              Database.formatDate(aH._changedAt) or Database.now())).lastrowid
 
-    # --- hand-written ---------------------------------------------------------
+    # --- queries and hydration ------------------------------------------------
     def _toOrder(self, r) -> Order.Order:
         o = Order.Order()
         o._id, o._orderCode, o._status, o._paymentMethod = r["ID"], r["OrderCode"], r["Status"], r["PaymentMethod"]

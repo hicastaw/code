@@ -29,7 +29,7 @@ class VoucherDAO(DAO.DAO):
     def increaseUsedCount(self, aVoucherId : int) -> None:
         self._exec("UPDATE Voucher SET UsedCount = UsedCount + 1 WHERE ID = ?", (aVoucherId,))
 
-    # --- hand-written ---------------------------------------------------------
+    # --- additional queries and updates ---------------------------------------
     def decreaseUsedCount(self, aVoucherId : int) -> None:
         self._exec("UPDATE Voucher SET UsedCount = MAX(0, UsedCount - 1) WHERE ID = ?", (aVoucherId,))
 
